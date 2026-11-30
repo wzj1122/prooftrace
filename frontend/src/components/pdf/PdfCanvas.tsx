@@ -122,8 +122,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
         setText(content.items.filter((item): item is Extract<typeof item, { str: string }> => "str" in item).map((item) => {
 
           const font = Math.max(8, Math.hypot(item.transform[0], item.transform[1]) * scale);
-          const horizontal = Math.hypot(item.transform[2], item.transform[3]) * scale;
-          return { text: item.str, left: item.transform[4] * scale, top: (base.height - item.transform[5]) * scale - font, width: item.width * horizontal, height: font * 1.2, font };
+          return { text: item.str, left: item.transform[4] * scale, top: (base.height - item.transform[5]) * scale - font, width: item.width * scale, height: font * 1.2, font };
         }));
         setSize({ width: base.width, height: base.height, scale });
       } catch (cause) {
@@ -162,6 +161,28 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
     finally { setSearching(false); }
   };
   const pageEvidence = evidence.filter((item) => item.page_number === displayedPage);
+  const quoteRects = (() => {
+    const rects: Record<string, { left: number; top: number; width: number; height: number }> = {};
+    if (!text.length) return rects;
+    const norm = (value: string) => value.replace(/\s+/g, "");
+    let full = ""; const owner: number[] = [];
+    text.forEach((item, index) => { const value = norm(item.text); for (let i = 0; i < value.length; i++) { full += value[i]; owner.push(index); } });
+    for (const item of pageEvidence) {
+      if (!item.id || !item.quote) continue;
+      const quote = norm(item.quote);
+      if (quote.length < 4) continue;
+      let start = full.indexOf(quote); let length = quote.length;
+      if (start < 0) { const shorter = quote.slice(0, Math.max(8, Math.floor(quote.length * 0.6))); start = full.indexOf(shorter); length = shorter.length; }
+      if (start < 0) continue;
+      const indexes = new Set<number>();
+      for (let i = start; i < start + length; i++) indexes.add(owner[i]);
+      let left = Infinity, top = Infinity, right = 0, bottom = 0;
+      indexes.forEach((index) => { const line = text[index]; left = Math.min(left, line.left); top = Math.min(top, line.top); right = Math.max(right, line.left + line.width); bottom = Math.max(bottom, line.top + line.height); });
+      if (!Number.isFinite(left)) continue;
+      rects[item.id] = { left, top, width: Math.max(4, right - left), height: Math.max(8, bottom - top) };
+    }
+    return rects;
+  })();
   const stopScroll = (event: WheelEvent<HTMLDivElement>) => { if (event.currentTarget.scrollWidth > event.currentTarget.clientWidth) event.currentTarget.scrollLeft += event.deltaY; };
   return <section className="pdf-viewer" aria-label={`${paper.title} PDF 阅读器`}>
     <div className="pdf-toolbar">
@@ -178,7 +199,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
       <div ref={pageRef} className="pdf-page" style={{ width: size.width * size.scale, height: size.height * size.scale }} onMouseUp={captureSelection} onKeyUp={captureSelection}>
         <canvas ref={canvasRef} role="img" aria-label={`第 ${displayedPage} 页，共 ${pageCount} 页`} />
         <div ref={textRef} className="pdf-text-layer" aria-label={`第 ${displayedPage} 页可选文字`}>{text.map((item, index) => <span key={index} style={{ left: item.left, top: item.top, fontSize: item.font, width: item.width, height: item.height } as CSSProperties}>{item.text}</span>)}</div>
-        {showHighlights ? <HighlightLayer evidence={pageEvidence} pageWidth={size.width} pageHeight={size.height} activeId={activeEvidenceId} onSelect={onEvidenceSelect} /> : null}
+        {showHighlights ? <HighlightLayer evidence={pageEvidence} pageWidth={size.width} pageHeight={size.height} activeId={activeEvidenceId} onSelect={onEvidenceSelect} rects={quoteRects} /> : null}
       </div>
     </div>
   </section>;
