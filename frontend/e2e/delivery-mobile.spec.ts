@@ -19,7 +19,7 @@ if (process.env.VITEST) {
     await expect(page.getByRole("region", { name: /待办|进行中|待复核|完成|阻塞/ })).toHaveCount(5);
     await page.getByRole("button", { name: "预览报告" }).click();
     await expect(page.getByRole("dialog", { name: "后端报告预览" })).toContainText(project.name);
-    await page.getByRole("button", { name: "关闭", exact: true }).last().click();
+    await page.getByRole("button", { name: "Close dialog" }).click();
     await page.getByRole("button", { name: "导出报告" }).click();
     await page.getByLabel("Markdown").check();
     await page.getByRole("button", { name: "生成所选格式" }).click();
@@ -30,7 +30,7 @@ if (process.env.VITEST) {
     await downloadButton.click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/\.md$/);
-    await page.getByRole("button", { name: "关闭", exact: true }).last().click();
+    await page.getByRole("button", { name: "Close dialog" }).click();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });

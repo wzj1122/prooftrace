@@ -23,7 +23,7 @@ export const deliveryStyles = `
 .task-title { display:block; width:100%; padding:0; text-align:left; border:0; background:none; font-weight:600; cursor:pointer; }
 .task-move { display:block; margin-top:8px; }
 .task-move select { width:100%; min-height:34px; }
-.task-done { opacity:.78; }
+.task-done { opacity:1; }
 .report-sidebar { position:sticky; top:72px; }
 .report-sidebar-scroll { padding:14px; max-height:530px; overflow:auto; }
 .report-sidebar-scroll h3 { margin-bottom:6px; }
