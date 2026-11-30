@@ -47,6 +47,7 @@ services:
       PUBLIC_ORIGINS: '["http://localhost:3000"]'
       DEMO_RESET_TOKEN: local-demo-reset-token
       DEMO_RESET_INTERVAL_SECONDS: "2147483647"
+      RATE_LIMIT_REQUESTS: "200"
     volumes:
       - prooftrace_storage:/app/storage
     ports:
