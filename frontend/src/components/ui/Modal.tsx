@@ -24,8 +24,8 @@ export function Modal({ open, title, description, children, footer, onClose, siz
   useFocusTrap(open, ref, onClose);
   if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <div className={`overlay ${className ?? ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={ref} className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
+    <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div ref={ref} className={`modal modal-${size} ${className ?? ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
         <header className="modal-header"><h2 id={titleId}>{title}</h2><IconButton label="Close dialog" size="sm" onClick={onClose}><X aria-hidden="true" /></IconButton></header>
         <div className="modal-body">{description ? <p id={descriptionId} className="t-secondary">{description}</p> : null}{children}</div>
         {footer ? <footer className="modal-footer">{footer}</footer> : null}

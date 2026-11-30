@@ -37,6 +37,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<PDFDocumentLoadingTask | null>(null);
   const renderTask = useRef<{ cancel: () => void } | null>(null);
   const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
@@ -45,6 +46,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
   const [zoom, setZoom] = useState(1);
   const [fitWidth, setFitWidth] = useState(false);
   const [size, setSize] = useState({ width: 612, height: 792, scale: 1 });
+  const [containerW, setContainerW] = useState(0);
   const [text, setText] = useState<PageText[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +56,15 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
   const [searching, setSearching] = useState(false);
   const callbacks = useRef({ onPageChange, onEvidenceSelect });
   useEffect(() => { callbacks.current = { onPageChange, onEvidenceSelect }; }, [onPageChange, onEvidenceSelect]);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const update = () => setContainerW(Math.round(el.clientWidth));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const displayedPage = Math.min(Math.max(1, pageRequest ?? page), pageCount || Math.max(1, pageRequest ?? page));
 
   useEffect(() => {
@@ -89,7 +100,8 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
         if (cancelled) return;
         setLoading(true); setError(null);
         const base = pdfPage.getViewport({ scale: 1 });
-        const containerWidth = pageRef.current?.parentElement?.clientWidth ? Math.max(280, pageRef.current.parentElement.clientWidth - 32) : 700;
+        const measured = containerW || (pageRef.current?.parentElement?.clientWidth ?? 0);
+        const containerWidth = Math.max(280, (measured || 700) - 32);
         const autoScale = fitWidth ? Math.max(0.5, Math.min(2, containerWidth / base.width)) : Math.max(0.5, Math.min(2, containerWidth / base.width));
         const scale = autoScale * zoom;
         const viewport = pdfPage.getViewport({ scale });
@@ -101,7 +113,8 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
         const context = canvas.getContext("2d");
         if (!context) throw new Error("浏览器无法创建 PDF 画布");
         renderTask.current?.cancel();
-        const render = pdfPage.render({ canvasContext: context, viewport, canvas } as Parameters<typeof pdfPage.render>[0]);
+        const transform = ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : undefined;
+        const render = pdfPage.render({ canvasContext: context, viewport, canvas, transform } as Parameters<typeof pdfPage.render>[0]);
         renderTask.current = render;
         await render.promise;
         const content = await pdfPage.getTextContent();
@@ -110,7 +123,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
 
           const font = Math.max(8, Math.hypot(item.transform[0], item.transform[1]) * scale);
           const horizontal = Math.hypot(item.transform[2], item.transform[3]) * scale;
-          return { text: item.str, left: item.transform[4] * scale, top: item.transform[5] * scale - font, width: item.width * horizontal, height: font * 1.2, font };
+          return { text: item.str, left: item.transform[4] * scale, top: (base.height - item.transform[5]) * scale - font, width: item.width * horizontal, height: font * 1.2, font };
         }));
         setSize({ width: base.width, height: base.height, scale });
       } catch (cause) {
@@ -118,7 +131,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
       } finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; renderTask.current?.cancel(); };
-  }, [pdfDocument, displayedPage, pageCount, zoom, fitWidth, retry]);
+  }, [pdfDocument, displayedPage, pageCount, zoom, fitWidth, retry, containerW]);
 
   const goTo = useCallback((next: number) => { const value = Math.max(1, Math.min(pageCount || 1, next)); setPage(value); setSelection(null); callbacks.current.onPageChange?.(value); }, [pageCount]);
   const captureSelection = () => {
@@ -160,7 +173,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
     <TextSelectionToolbar selection={selection} onCreateIssue={(value) => onCreateIssue?.(value)} onAddEvidence={(value) => onAddEvidence?.(value)} onComment={(value) => onComment?.(value)} />
     {pageEvidence.length ? <div className="pdf-evidence-strip" aria-label="本页证据摘录">{pageEvidence.map((item) => <button type="button" key={item.id} className={activeEvidenceId === item.id ? "active" : ""} onClick={() => callbacks.current.onEvidenceSelect?.(item)}><BadgeRelation relation={item.relation} />第 {item.page_number} 页 · {item.quote}</button>)}</div> : null}
     {error ? <ErrorState inline title={pdfDocument ? "原文渲染失败" : "PDF 加载失败"} description={error} onRetry={() => setRetry((value) => value + 1)} /> : null}
-    <div className="pdf-scroll" onWheel={stopScroll}>
+    <div className="pdf-scroll" ref={scrollRef} onWheel={stopScroll}>
       {loading && !pdfDocument ? <div className="pdf-loading" role="status" style={{ flexDirection: "column" }}><Skeleton className="sk-card" style={{ width: "min(420px, 80%)", marginInline: "auto" }} /><span className="text-xs t-secondary">正在鉴权加载并渲染 PDF…</span></div> : null}
       <div ref={pageRef} className="pdf-page" style={{ width: size.width * size.scale, height: size.height * size.scale }} onMouseUp={captureSelection} onKeyUp={captureSelection}>
         <canvas ref={canvasRef} role="img" aria-label={`第 ${displayedPage} 页，共 ${pageCount} 页`} />
