@@ -13,6 +13,6 @@ export function AppShell({ active, projectId, sessionId, children }: { active: "
   ];
   return <div className="app-shell">
     <header className="topbar"><div className="logo"><span className="logo-mark" aria-hidden="true">P</span>ProofTrace</div><div className="project-context"><span className="pname">科研证据项目</span><span className="pq">论文 · 证据 · 审稿 · 交付</span></div><nav className="page-nav" aria-label="产品页面">{items.map((item) => { const Icon = item.icon; return <a key={item.key} href={item.href} className={active === item.key ? "active" : undefined} aria-current={active === item.key ? "page" : undefined}><Icon size={15} aria-hidden="true" />{item.label}</a>; })}</nav><div className="topbar-right"><MemberSwitcher /></div></header>
-    <main className="app-main">{children}</main>
+    <main className={`app-main${active === "delivery" ? "" : " app-main-fixed"}`}>{children}</main>
   </div>;
 }

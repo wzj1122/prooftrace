@@ -16,7 +16,7 @@ import { HighlightLayer } from "./HighlightLayer";
 import { TextSelectionToolbar, type PdfSelection } from "./TextSelectionToolbar";
 
 interface Props {
-  paper?: Paper; evidence?: Evidence[]; initialPage?: number; pageRequest?: number; activeEvidenceId?: string; showHighlights?: boolean;
+  paper?: Paper; evidence?: Evidence[]; initialPage?: number; pageRequest?: number; activeEvidenceId?: string; showHighlights?: boolean; canEdit?: boolean;
   onPageChange?: (page: number) => void; onEvidenceSelect?: (evidence: Evidence) => void;
   onCreateIssue?: (selection: PdfSelection) => void; onAddEvidence?: (selection: PdfSelection) => void; onComment?: (selection: PdfSelection) => void;
 }
@@ -33,7 +33,7 @@ export function PdfCanvas(props: Props) {
   return <PdfCanvasBody {...props} paper={paper} />;
 }
 
-function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, activeEvidenceId, showHighlights = true, onPageChange, onEvidenceSelect, onCreateIssue, onAddEvidence, onComment }: Props & { paper: Paper }) {
+function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, activeEvidenceId, showHighlights = true, canEdit = true, onPageChange, onEvidenceSelect, onCreateIssue, onAddEvidence, onComment }: Props & { paper: Paper }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -41,7 +41,8 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
   const pdfRef = useRef<PDFDocumentLoadingTask | null>(null);
   const renderTask = useRef<{ cancel: () => void } | null>(null);
   const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
-  const [page, setPage] = useState(Math.max(1, initialPage));
+  const [page, setPage] = useState(() => Math.max(1, pageRequest ?? initialPage));
+  const [lastPageRequest, setLastPageRequest] = useState(pageRequest);
   const [pageCount, setPageCount] = useState(paper.page_count ?? 0);
   const [zoom, setZoom] = useState(1);
   const [fitWidth, setFitWidth] = useState(false);
@@ -65,7 +66,12 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  const displayedPage = Math.min(Math.max(1, pageRequest ?? page), pageCount || Math.max(1, pageRequest ?? page));
+  const displayedPage = Math.min(Math.max(1, page), pageCount || Math.max(1, page));
+  if (pageRequest != null && pageRequest !== lastPageRequest) {
+    setLastPageRequest(pageRequest);
+    setPage(Math.max(1, Math.min(pageCount || pageRequest, pageRequest)));
+  }
+  useEffect(() => { const el = scrollRef.current; if (el) el.scrollTop = 0; }, [paper.id, displayedPage]);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,7 +108,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
         const base = pdfPage.getViewport({ scale: 1 });
         const measured = containerW || (pageRef.current?.parentElement?.clientWidth ?? 0);
         const containerWidth = Math.max(280, (measured || 700) - 32);
-        const autoScale = fitWidth ? Math.max(0.5, Math.min(2, containerWidth / base.width)) : Math.max(0.5, Math.min(2, containerWidth / base.width));
+        const autoScale = Math.max(0.5, Math.min(2, containerWidth / base.width));
         const scale = autoScale * zoom;
         const viewport = pdfPage.getViewport({ scale });
         const canvas = canvasRef.current;
@@ -130,7 +136,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
       } finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; renderTask.current?.cancel(); };
-  }, [pdfDocument, displayedPage, pageCount, zoom, fitWidth, retry, containerW]);
+  }, [pdfDocument, displayedPage, pageCount, zoom, retry, containerW]);
 
   const goTo = useCallback((next: number) => { const value = Math.max(1, Math.min(pageCount || 1, next)); setPage(value); setSelection(null); callbacks.current.onPageChange?.(value); }, [pageCount]);
   const captureSelection = () => {
@@ -187,18 +193,18 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
   return <section className="pdf-viewer" aria-label={`${paper.title} PDF 阅读器`}>
     <div className="pdf-toolbar">
       <div className="row gap-1"><IconButton label="上一页" disabled={displayedPage <= 1} onClick={() => goTo(displayedPage - 1)}><ChevronLeft /></IconButton><label className="page-jump"><span className="sr-only">页码</span><Input type="number" min={1} max={pageCount} value={displayedPage} onChange={(event) => goTo(Number(event.target.value))} /><span>/ {pageCount}</span></label><IconButton label="下一页" disabled={displayedPage >= pageCount} onClick={() => goTo(displayedPage + 1)}><ChevronRight /></IconButton></div>
-      <div className="row gap-1"><IconButton label="缩小" onClick={() => { setFitWidth(false); setZoom((value) => Math.max(0.5, value - 0.25)); }}><Minus /></IconButton><span className="text-xs num">{Math.round(zoom * 100)}%</span><IconButton label="放大" onClick={() => { setFitWidth(false); setZoom((value) => Math.min(2, value + 0.25)); }}><Plus /></IconButton><Button size="sm" variant={fitWidth ? "primary" : "ghost"} onClick={() => setFitWidth((value) => !value)}>适应宽度</Button><IconButton label="重置缩放" onClick={() => { setZoom(1); setFitWidth(false); }}><RotateCcw /></IconButton></div>
+      <div className="row gap-1"><IconButton label="缩小" onClick={() => { setFitWidth(false); setZoom((value) => Math.max(0.5, value - 0.25)); }}><Minus /></IconButton><span className="text-xs num">{Math.round(zoom * 100)}%</span><IconButton label="放大" onClick={() => { setFitWidth(false); setZoom((value) => Math.min(2, value + 0.25)); }}><Plus /></IconButton><Button size="sm" variant={fitWidth ? "primary" : "ghost"} onClick={() => { if (fitWidth) { setFitWidth(false); } else { setFitWidth(true); setZoom(1); } }}>适应宽度</Button><IconButton label="重置缩放" onClick={() => { setZoom(1); setFitWidth(false); }}><RotateCcw /></IconButton></div>
       <div className="row grow pdf-search"><Input aria-label="搜索原文" type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void search(); }} placeholder="搜索原文" /><Button size="sm" loading={searching} onClick={() => void search()}>搜索</Button></div>
       <Button size="sm" variant="ghost" onClick={() => void downloadBlob(`/papers/${paper.id}/content`, paper.file_name).then(({ blob, filename }) => { const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url); })}><Download size={14} />原文件</Button>
     </div>
-    <TextSelectionToolbar selection={selection} onCreateIssue={(value) => onCreateIssue?.(value)} onAddEvidence={(value) => onAddEvidence?.(value)} onComment={(value) => onComment?.(value)} />
-    {pageEvidence.length ? <div className="pdf-evidence-strip" aria-label="本页证据摘录">{pageEvidence.map((item) => <button type="button" key={item.id} className={activeEvidenceId === item.id ? "active" : ""} onClick={() => callbacks.current.onEvidenceSelect?.(item)}><BadgeRelation relation={item.relation} />第 {item.page_number} 页 · {item.quote}</button>)}</div> : null}
+    {canEdit ? <TextSelectionToolbar selection={selection} onCreateIssue={(value) => onCreateIssue?.(value)} onAddEvidence={(value) => onAddEvidence?.(value)} onComment={(value) => onComment?.(value)} /> : <div className="selection-toolbar"><span className="text-xs t-secondary">只读成员不能添加证据、评论或创建问题。</span></div>}
+    {pageEvidence.length ? <div className="pdf-evidence-strip" role="group" aria-label="本页证据摘录">{pageEvidence.map((item) => <button type="button" key={item.id} className={activeEvidenceId === item.id ? "active" : ""} onClick={() => callbacks.current.onEvidenceSelect?.(item)}><BadgeRelation relation={item.relation} />第 {item.page_number} 页 · {item.quote}</button>)}</div> : null}
     {error ? <ErrorState inline title={pdfDocument ? "原文渲染失败" : "PDF 加载失败"} description={error} onRetry={() => setRetry((value) => value + 1)} /> : null}
     <div className="pdf-scroll" ref={scrollRef} onWheel={stopScroll}>
       {loading && !pdfDocument ? <div className="pdf-loading" role="status" style={{ flexDirection: "column" }}><Skeleton className="sk-card" style={{ width: "min(420px, 80%)", marginInline: "auto" }} /><span className="text-xs t-secondary">正在鉴权加载并渲染 PDF…</span></div> : null}
       <div ref={pageRef} className="pdf-page" style={{ width: size.width * size.scale, height: size.height * size.scale }} onMouseUp={captureSelection} onKeyUp={captureSelection}>
         <canvas ref={canvasRef} role="img" aria-label={`第 ${displayedPage} 页，共 ${pageCount} 页`} />
-        <div ref={textRef} className="pdf-text-layer" aria-label={`第 ${displayedPage} 页可选文字`}>{text.map((item, index) => <span key={index} style={{ left: item.left, top: item.top, fontSize: item.font, width: item.width, height: item.height } as CSSProperties}>{item.text}</span>)}</div>
+        <div ref={textRef} className="pdf-text-layer" role="group" aria-label={`第 ${displayedPage} 页可选文字`}>{text.map((item, index) => <span key={index} style={{ left: item.left, top: item.top, fontSize: item.font, width: item.width, height: item.height } as CSSProperties}>{item.text}</span>)}</div>
         {showHighlights ? <HighlightLayer evidence={pageEvidence} pageWidth={size.width} pageHeight={size.height} activeId={activeEvidenceId} onSelect={onEvidenceSelect} rects={quoteRects} /> : null}
       </div>
     </div>

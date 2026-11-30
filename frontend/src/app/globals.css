@@ -55,6 +55,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: var(--font-weight-semibold); }
 .presence { display: flex; align-items: center; }
 .presence .avatar { margin-left: -6px; } .presence .avatar:first-child { margin-left: 0; }
 .app-main { min-height: calc(100vh - var(--topbar-h)); padding-bottom: 64px; }
+.app-main-fixed { padding-bottom: 0; }
 .page-title { font-size: var(--text-3xl); line-height: var(--line-height-tight); font-weight: var(--font-weight-semibold); }
 @media (max-width: 767px) { .page-title { font-size: var(--text-2xl); } }
 .page-placeholder { min-height: calc(100vh - var(--topbar-h)); display: grid; place-items: center; padding: var(--space-6); }
@@ -123,7 +124,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: var(--font-weight-semibold); }
 
 /* Modal and drawer */
 .overlay, .drawer-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(16,24,40,0.4); display: flex; align-items: center; justify-content: center; animation: fadeIn var(--motion-fast) var(--ease-standard); }
-.modal { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 480px; max-width: calc(100vw - 48px); max-height: calc(100vh - 96px); display: flex; flex-direction: column; animation: modalIn var(--motion-normal) var(--ease-standard); }
+.modal { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 480px; max-width: calc(100vw - 48px); max-height: calc(100vh - 128px); display: flex; flex-direction: column; animation: modalIn var(--motion-normal) var(--ease-standard); }
 .modal-sm { width: 480px; } .modal-md { width: 640px; } .modal-lg { width: 880px; }
 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: var(--border-width-default) solid var(--border-default); }
 .modal-header h2 { font-size: var(--text-lg); }
@@ -133,6 +134,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: var(--font-weight-semibold); }
 .drawer-overlay:has(.drawer-left) { justify-content: flex-start; }
 .drawer { position: fixed; top: 0; bottom: 0; z-index: 101; width: 400px; max-width: 92vw; background: var(--bg-surface); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; animation: drawerIn var(--motion-normal) var(--ease-standard); }
 .drawer-right { right: 0; } .drawer-left { left: 0; animation-name: drawerInLeft; }
+.drawer .modal-body { padding-bottom: 72px; }
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes modalIn { from { opacity: 0; transform: translateY(8px); } }
 @keyframes drawerIn { from { transform: translateX(24px); opacity: 0; } }
@@ -178,7 +180,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: var(--font-weight-semibold); }
   .topbar-right { gap: var(--space-1); }
   .presence { display: none; }
   .placeholder-card { padding: var(--space-5); }
-  .modal { max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
+  .modal { max-width: calc(100vw - 24px); max-height: calc(100vh - 128px); }
   .modal-header, .modal-body, .modal-footer { padding: var(--space-4); }
   .toast-root { bottom: var(--space-4); }
 }

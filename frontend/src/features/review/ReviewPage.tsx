@@ -33,7 +33,8 @@ export function ReviewPage() {
   const projectId = params?.get("project") ?? "";
   const sessionId = params?.get("session") ?? "";
   const selectedId = params?.get("issue") ?? "";
-  const requestedPage = Math.max(1, Number(params?.get("page")) || 1);
+  const pageParam = params?.get("page");
+  const requestedPage = pageParam ? Math.max(1, Number(pageParam) || 1) : undefined;
   const { session, status } = useAuth();
   const authenticated = status === "authenticated";
   const canEdit = authenticated && session?.user.role !== "viewer" && session?.user.member_id !== "user_chen";
@@ -102,11 +103,17 @@ export function ReviewPage() {
     if (!canEdit || !selected) return;
     try { await performTransition(target, note, base); }
     catch (cause) {
-      if (cause instanceof ApiError && cause.status === 409) {
+      if (cause instanceof ApiError && cause.status === 409 && cause.code === "VERSION_CONFLICT") {
         setTransitionTarget(null);
         try { const latest = await apiRequest<ReviewIssueFull>(`/issues/${selected.id}`); setIssue(latest); setConflict({ attempted: { status: target, note }, server: latest }); }
         catch { toast("发生版本冲突，且无法读取服务器版本。", { variant: "error" }); }
-      } else { toast(cause instanceof Error ? cause.message : "状态更新失败。", { variant: "error" }); if (showDialogError) throw cause; }
+      } else {
+        const friendly = cause instanceof ApiError && cause.code === "INVALID_TRANSITION"
+          ? "当前状态需要先在原文中选择文字并添加为证据，再提交复核。"
+          : cause instanceof Error ? cause.message : "状态更新失败。";
+        toast(friendly, { variant: "error" });
+        if (showDialogError) throw new Error(friendly);
+      }
     }
   };
   const requestTransition = (target: IssueStatus) => {
@@ -133,7 +140,7 @@ export function ReviewPage() {
       {!sessionId ? reviewSessions.isLoading ? <p className="feature-empty" role="status">正在发现项目审稿场次…</p> : reviewSessions.error ? <ErrorState title="审稿场次列表加载失败" description={reviewSessions.error instanceof Error ? reviewSessions.error.message : "无法加载项目场次，请重试。"} onRetry={() => void reviewSessions.refetch()} /> : <div className="placeholder-card"><h2>创建审稿场次</h2><p>此项目还没有审稿场次。选择论文并创建场次后即可开始协作审稿。</p></div> : reviewSession.isLoading ? <p className="feature-empty" role="status">正在加载审稿场次…</p> : reviewSession.error || issues.error ? <ErrorState title="审稿加载失败" description={reviewSession.error instanceof Error ? reviewSession.error.message : issues.error instanceof Error ? issues.error.message : "请重试"} onRetry={() => { void reviewSession.refetch(); void issues.refetch(); }} /> : <>
         <div className="review-live-status"><ConnectionBanner status={realtime.status} error={realtime.connectionError} onRetry={realtime.retry} /></div><PresenceBar users={realtime.presence} typing={realtime.typing} />
         <div className="mobile-panel-switch" aria-label="移动端审稿面板"><button aria-pressed={mobilePanel === "issues"} onClick={() => setMobilePanel("issues")}><ListFilter size={15} />问题</button><button aria-pressed={mobilePanel === "pdf"} onClick={() => setMobilePanel("pdf")}><FileText size={15} />原文</button><button aria-pressed={mobilePanel === "detail"} onClick={() => setMobilePanel("detail")}>详情</button></div>
-        <div className="review-grid"><div data-mobile-panel="issues" data-active={mobilePanel === "issues"}><ReviewIssueList issues={issueList} selectedId={selectedId} currentUserId={session?.user.id} onSelect={selectIssue} /></div><div data-mobile-panel="pdf" data-active={mobilePanel === "pdf"}><PdfEvidenceViewer key={selectedId} issue={selected} papers={papers.data?.items ?? []} claims={claims.data?.items ?? []} projectId={projectId} pageRequest={requestedPage} onComment={openAnchor} onIssueCreated={() => void queryClient.invalidateQueries({ queryKey: ["reviews"] })} /></div><div data-mobile-panel="detail" data-active={mobilePanel === "detail"}><IssueDetail issue={selected} papers={papers.data?.items ?? []} canEdit={canEdit} typing={typingNames.length ? `${typingNames.join("、")} 正在输入…` : undefined} onTyping={() => selectedId ? realtime.sendTyping(selectedId) : undefined} anchorRequest={anchorRequest} onCommentAnchor={(anchor) => { setMobilePanel("pdf"); updateUrl({ paper: anchor.paper_id, page: String(anchor.page_number) }); }} onTransition={requestTransition} onAssign={(id) => void assign(id)} onAnchor={openAnchor} assigneeLabel={assigneeLabel} evidenceById={evidenceSummary.evidenceById} authorLabel={assigneeLabel} /></div></div>
+        <div className="review-grid"><div data-mobile-panel="issues" data-active={mobilePanel === "issues"}><ReviewIssueList issues={issueList} selectedId={selectedId} currentUserId={session?.user.id} onSelect={selectIssue} /></div><div data-mobile-panel="pdf" data-active={mobilePanel === "pdf"}><PdfEvidenceViewer key={selectedId} issue={selected} papers={papers.data?.items ?? []} claims={claims.data?.items ?? []} projectId={projectId} pageRequest={requestedPage} canEdit={canEdit} onComment={openAnchor} onIssueCreated={() => void queryClient.invalidateQueries({ queryKey: ["reviews"] })} /></div><div data-mobile-panel="detail" data-active={mobilePanel === "detail"}><IssueDetail issue={selected} papers={papers.data?.items ?? []} canEdit={canEdit} typing={typingNames.length ? `${typingNames.join("、")} 正在输入…` : undefined} onTyping={() => selectedId ? realtime.sendTyping(selectedId) : undefined} anchorRequest={anchorRequest} onCommentAnchor={(anchor) => { setMobilePanel("pdf"); updateUrl({ paper: anchor.paper_id, page: String(anchor.page_number) }); }} onTransition={requestTransition} onAssign={(id) => void assign(id)} onAnchor={openAnchor} assigneeLabel={assigneeLabel} members={members} evidenceById={evidenceSummary.evidenceById} authorLabel={assigneeLabel} /></div></div>
       </>}
     </>}
   </div>

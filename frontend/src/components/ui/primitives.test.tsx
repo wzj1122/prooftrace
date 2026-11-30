@@ -35,6 +35,6 @@ describe("UI primitives", () => {
   it("renders empty and error states with actions", () => {
     render(<><EmptyState title="No evidence" description="Add an anchor" action={<button>Add</button>} /><ErrorState title="Could not load" description="Try again" onRetry={() => {}} /></>);
     expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重试" })).toBeInTheDocument();
   });
 });

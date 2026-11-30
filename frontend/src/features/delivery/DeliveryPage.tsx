@@ -31,6 +31,7 @@ interface MoveRequest { task: ProjectTask; target: TaskStatus }
 interface MoveConflict { task: ProjectTask; target: TaskStatus; note: string; issue: IssueSummary }
 interface ProjectMember { user_id: string; name: string; role: ProjectRole }
 const taskStatusText: Record<TaskStatus, string> = { todo: "待办", in_progress: "进行中", in_review: "待复核", done: "完成", blocked: "阻塞" };
+const roleText: Record<ProjectRole, string> = { owner: "负责人", editor: "编辑", reviewer: "复核人", viewer: "只读" };
 export function DeliveryPage() {
   const params = useHydratedSearchParams();
   const projectId = params?.get("project") ?? "";
@@ -75,7 +76,7 @@ export function DeliveryPage() {
   const assigneeOptions = useMemo(() => Array.from(new Set([...members.map((member) => member.user_id), ...taskList.map((task) => task.assignee_id ?? task.issue?.assignee_id).filter((id): id is string => !!id)])), [members, taskList]);
   const assigneeLabel = (id: string) => {
     const member = members.find((item) => item.user_id === id);
-    return member ? `${member.name}（${member.role}${member.user_id === session?.user.id ? "，当前成员" : ""}）` : "未知成员";
+    return member ? `${member.name}（${roleText[member.role] ?? member.role}${member.user_id === session?.user.id ? "，当前成员" : ""}）` : "未知成员";
   };
   const resolved = taskList.filter((task) => task.status === "done").length;
   const blockers = taskList.filter((task) => task.issue?.severity === "blocker" && task.status !== "done").length;
@@ -123,7 +124,7 @@ export function DeliveryPage() {
   const retry = async (report: ProjectReport) => { try { await apiRequest(`/reports/${report.id}/retry`, { method: "POST", headers: { "Idempotency-Key": idempotencyKey() } }); await queryClient.invalidateQueries({ queryKey: ["reports", "project", projectId] }); } catch (cause) { toast(cause instanceof Error ? cause.message : "重试失败。", { variant: "error" }); } };
   if (status === "loading") return <main className="page-placeholder">正在恢复登录状态…</main>;
   const stats = [{ id: "all", label: "审稿问题总数", value: taskList.length, note: "项目任务投影" }, { id: "done", label: "已解决", value: resolved, note: taskList.length ? `${Math.round(resolved / taskList.length * 100)}% 完成` : "尚无问题" }, { id: "blocker", label: "阻塞问题", value: blockers, note: "未解决的阻塞问题" }, { id: "anchors", label: "证据锚定率", value: !hasSnapshot ? "—" : evidenceTotal === 0 ? "0%" : `${rate ?? 0}%`, note: !hasSnapshot ? "尚未生成报告" : evidenceTotal === 0 ? "报告暂无证据" : `来自报告 v${selectedReport?.version ?? "—"} 快照` }];
-  return <AppShell active="delivery" projectId={projectId}><style>{deliveryStyles}</style><div className="delivery-page"><header className="delivery-heading"><div className="grow"><h1 className="page-title">交付台</h1><p>{project.data?.name ?? "正在加载项目"} · 最近同步 {tasks.dataUpdatedAt ? formatDateTime(new Date(tasks.dataUpdatedAt).toISOString()) : "—"}</p></div><Button size="sm" disabled={!selectedReport} onClick={() => setPreviewOpen(true)}><Eye size={15} />预览报告</Button><Button size="sm" variant="primary" disabled={!projectId} onClick={() => setExportOpen(true)}><FilePlus2 size={15} />导出报告</Button></header>
+  return <AppShell active="delivery" projectId={projectId}><style>{deliveryStyles}</style><div className="delivery-page"><header className="delivery-heading"><div className="grow"><h1 className="page-title">交付台</h1><p>{project.data?.name ?? "正在加载项目"} · 最近同步 {tasks.dataUpdatedAt ? formatDateTime(new Date(tasks.dataUpdatedAt).toISOString()) : "—"}</p></div><Button size="sm" disabled={!selectedReport} onClick={() => setPreviewOpen(true)}><Eye size={15} />预览报告</Button><Button size="sm" variant="primary" disabled={!projectId || !canEdit} title={canEdit ? undefined : "只读成员不能生成报告"} onClick={() => setExportOpen(true)}><FilePlus2 size={15} />导出报告</Button></header>
     {!authenticated ? <div className="placeholder-card"><h2>登录后查看交付数据</h2><p>任务、审稿结果与报告文件均需要项目权限。</p></div> : <>
       <section className="delivery-stats" aria-label="交付统计">{stats.map((stat) => <button type="button" className="stat-card" key={stat.id} aria-pressed={filter === stat.id} onClick={() => setFilter(stat.id === "anchors" ? "all" : stat.id)}><span className="stat-card-label">{stat.label}</span><strong className="stat-card-value">{tasks.isLoading && stat.id !== "anchors" ? "—" : stat.value}</strong><span className="stat-card-note">{stat.note}</span></button>)}</section>
       {projectMembers.error ? <p className="inline-error" role="alert">成员列表加载失败，负责人筛选暂使用当前成员和未知成员名称。</p> : null}
