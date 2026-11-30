@@ -1,0 +1,54 @@
+{
+  "artifact": "ui-design-prd",
+  "generated_at": "2026-11-30T00:15:00+08:00",
+  "project_name": "ProofTrace",
+  "prd_file": "spark-output/prd/prooftrace-ui-design.md",
+  "demo_data_file": "artifacts/prooftrace/demo_data.json",
+  "scope": {
+    "platform": "desktop-web",
+    "pages": [
+      "/workspace/[projectId]",
+      "/workspace/[projectId]/review/[sessionId]",
+      "/workspace/[projectId]/delivery"
+    ],
+    "out_of_scope": [
+      "marketing-site",
+      "mobile-native-app",
+      "dark-mode",
+      "backend-implementation"
+    ]
+  },
+  "design_system": {
+    "style": "克制的科研工作台",
+    "token_file_required": "design-tokens.json",
+    "primary_color": "#355CFF",
+    "font_family": "Inter, Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif",
+    "base_spacing": 4,
+    "target_viewports": ["1440x900", "1280x800"],
+    "accessibility_target": "WCAG 2.1 AA"
+  },
+  "required_deliverables": [
+    "三个页面的高保真原型",
+    "每页 default/loading/empty/error/selected 状态",
+    "design-tokens.json",
+    "组件清单与状态说明",
+    "交互说明",
+    "1440x900 与 1280x800 截图",
+    "可点击演示路径"
+  ],
+  "demo_flow": [
+    "选择冲突单元格",
+    "打开证据图谱",
+    "点击证据节点查看 PDF 高亮",
+    "创建审稿问题",
+    "进入共同审稿室",
+    "添加评论并补充证据",
+    "提交复核并关闭问题",
+    "进入交付台导出报告"
+  ],
+  "validation": {
+    "lines": 1236,
+    "required_sections_present": true,
+    "markdown_fences_balanced": true
+  }
+}

@@ -1,0 +1,28 @@
+# Dependencies and generated output
+**/node_modules/
+**/.venv/
+**/.next/
+frontend/out/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/*.tsbuildinfo
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Runtime state and credentials
+backend/storage/
+**/*.db
+**/*.sqlite*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local research and agent workspace
+.spark/
+.superpowers/
+artifacts/tianchi_forum/
+spark-output/prototype/

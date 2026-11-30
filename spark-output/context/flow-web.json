@@ -1,0 +1,109 @@
+{
+  "project": "ProofTrace",
+  "generated_at": "2026-11-30T00:55:00+08:00",
+  "scenario": "Data Analytics / BI（科研证据审稿工作台，高密度数据界面 + 协作状态面板）",
+  "scenario_note": "参照 Data Analytics 的信息密度规范与 SaaS Management 的成员/状态模式，风格约束来自 ui-design-prd（克制科研工作台）",
+  "source_prd": "spark-output/prd/prooftrace-ui-design.md",
+  "demo_data": "artifacts/prooftrace/demo_data.json",
+  "api_contract": "artifacts/prooftrace/api_contract.yaml",
+  "component_library": "无第三方组件库（按 PRD §13.5「HTML/CSS 交互原型」路径交付，自建组件层对齐 PRD token 体系）",
+  "tech_stack": "HTML5 + CSS（design tokens as CSS variables）+ 原生 JS，零依赖，本地静态可运行",
+  "output_root": "spark-output/prototype/",
+  "flows": [
+    {
+      "flow_name": "证据浏览与矩阵维护",
+      "entry": "workspace.html#/workspace/project_demo",
+      "screens": [
+        {
+          "name": "证据工作台（矩阵视图）",
+          "file_path": "spark-output/prototype/workspace.html",
+          "components": ["PaperCard ×4 状态", "MatrixCell ×4 状态", "Inspector(证据/详情/活动)", "状态筛选 chips", "自动保存指示"],
+          "states": ["default", "loading", "empty", "error", "selected"]
+        },
+        {
+          "name": "证据工作台（图谱视图）",
+          "file_path": "spark-output/prototype/workspace.html?view=graph",
+          "components": ["ClaimNode", "EvidenceNode(verified/unverified)", "GraphEdge ×4 关系（颜色+线型+箭头）", "图谱工具栏与图例"],
+          "states": ["default"]
+        },
+        {
+          "name": "PDF 预览弹窗",
+          "file_path": "spark-output/prototype/workspace.html?pdf=paper_c:6:evidence_c_1",
+          "components": ["PdfToolbar(只读)", "证据高亮 ×4 关系", "基于证据创建问题入口"],
+          "states": ["default"]
+        }
+      ]
+    },
+    {
+      "flow_name": "从证据创建审稿问题",
+      "entry": "workspace.html → 选中冲突单元格 →「创建审稿问题」",
+      "screens": [
+        {
+          "name": "创建问题 Modal",
+          "file_path": "spark-output/prototype/workspace.html?modal=create-issue",
+          "components": ["标题/类型/严重度", "原文锚点（自动填充）", "负责人/截止时间", "关闭条件（必填）"],
+          "states": ["default", "error(必填校验)"]
+        }
+      ]
+    },
+    {
+      "flow_name": "上传论文并生成矩阵",
+      "entry": "workspace.html →「上传论文」",
+      "screens": [
+        {
+          "name": "上传 Modal + 解析状态",
+          "file_path": "spark-output/prototype/workspace.html?modal=upload",
+          "components": ["Dropzone(拖拽/悬停)", "上传进度", "PaperCard parsing(进度条)→ready", "矩阵生成空态"],
+          "states": ["default", "parsing", "empty"]
+        }
+      ]
+    },
+    {
+      "flow_name": "实时共同审稿与问题关闭",
+      "entry": "review.html#/workspace/project_demo/review/review_demo",
+      "screens": [
+        {
+          "name": "共同审稿室",
+          "file_path": "spark-output/prototype/review.html",
+          "components": ["IssueCard ×6 状态(排序 blocker→suggestion)", "筛选器(状态/严重度/来源/搜索)", "PdfToolbar(翻页/缩放/高亮开关)", "证据高亮(颜色+线型)", "选中文本浮出工具条", "IssueDetail(元信息/AI判断依据/状态机操作)", "CommentItem(锚点/本人可编辑)", "正在输入指示器", "断线横幅", "完成审稿前置检查 Modal"],
+          "states": ["default", "loading", "empty", "error", "pending_recheck", "resolved"]
+        }
+      ]
+    },
+    {
+      "flow_name": "交付与报告导出",
+      "entry": "delivery.html#/workspace/project_demo/delivery",
+      "screens": [
+        {
+          "name": "交付台",
+          "file_path": "spark-output/prototype/delivery.html",
+          "components": ["ReportStatCard ×4(点击筛选看板)", "任务看板 5 列(拖拽换状态/完成需解决说明)", "TaskCard(严重度色条/逾期/完成降透明)", "报告预览 + Drawer", "ExportMenu(idle→queued→generating→ready)"],
+          "states": ["default", "loading", "empty", "error", "resolved(联动更新)"]
+        }
+      ]
+    }
+  ],
+  "design_tokens": "spark-output/prototype/design-tokens.json",
+  "screenshots": [
+    "spark-output/prototype/screenshots/workspace-1440.png",
+    "spark-output/prototype/screenshots/workspace-1280.png",
+    "spark-output/prototype/screenshots/workspace-graph-1440.png",
+    "spark-output/prototype/screenshots/workspace-pdf-1440.png",
+    "spark-output/prototype/screenshots/review-1440.png",
+    "spark-output/prototype/screenshots/review-1280.png",
+    "spark-output/prototype/screenshots/delivery-1440.png",
+    "spark-output/prototype/screenshots/delivery-1280.png"
+  ],
+  "demo_path": [
+    "workspace.html：冲突单元格默认选中 → Inspector 显示支持/反驳/限定证据",
+    "切换「证据图谱」→ 点击证据节点 → PDF 高亮弹窗",
+    "「创建审稿问题」→ 保存 → toast 跳转审稿室",
+    "review.html：查看 issue_1 AI 判断依据与评论",
+    "「模拟成员 B」：输入中 → 评论 → 补充证据 → 提交复核",
+    "「通过并关闭」（必填解决说明）→ 状态 resolved",
+    "delivery.html：统计卡与看板联动更新",
+    "「导出报告」PDF → 进度 → 下载"
+  ],
+  "a11y": "WCAG 2.1 AA 目标：键盘可达（矩阵方向键/Enter 激活节点）、focus-visible 焦点环、aria-label/aria-live/role 语义、prefers-reduced-motion、颜色+图标+文字三重编码",
+  "responsive": "≥1440 完整三栏 / 1280-1439 紧凑三栏 / 1024-1279 双栏+抽屉（看板与矩阵横向滚动）"
+}

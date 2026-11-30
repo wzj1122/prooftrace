@@ -1,0 +1,38 @@
+flowchart LR
+    Browser["Browser<br/>三页 static export UI"]
+
+    subgraph Sites["Qoder Sites"]
+        Static["Next.js static export<br/>index / workspace / review / delivery .html"]
+    end
+
+    subgraph Render["Render · free tier · single instance"]
+        API["FastAPI<br/>/v1 + /health + /ready"]
+        WS["WebSocket Hub<br/>ticket + snapshot + 5s polling fallback"]
+        DB[("PostgreSQL 16<br/>projects / evidence / issues / jobs")]
+        Worker["Persistent Job Worker<br/>parse / review / report"]
+        Storage[["/app/storage<br/>temporary PDFs and reports"]]
+        Heal["Startup self-heal<br/>advisory lock + demo fixtures"]
+        Reset["Demo reset<br/>idempotent + generation"]
+        Scheduler["In-process scheduler<br/>daily fallback"]
+    end
+
+    GitHub["GitHub Actions<br/>daily 18:00 UTC"]
+
+    Browser -->|"HTTPS"| Static
+    Static -.->|"static HTML / JS / CSS / worker"| Browser
+    Browser -->|"HTTPS /v1"| API
+    Browser -->|"WSS /v1/ws"| WS
+    API --> DB
+    API --> Worker
+    API --> Storage
+    API --> Heal
+    WS --> DB
+    Worker --> DB
+    Worker --> Storage
+    Heal --> DB
+    Heal --> Storage
+    Reset --> DB
+    Reset --> Storage
+    Reset --> Heal
+    Scheduler -->|"POST /v1/demo/reset"| Reset
+    GitHub -->|"Bearer token + Idempotency-Key"| Reset

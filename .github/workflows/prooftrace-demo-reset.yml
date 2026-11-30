@@ -1,0 +1,93 @@
+name: ProofTrace demo reset
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prooftrace-demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    name: Reset synthetic demo data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          if [ -z "${DEMO_RESET_URL}" ] || [ -z "${DEMO_RESET_TOKEN}" ]; then
+            echo "DEMO_RESET_URL and DEMO_RESET_TOKEN secrets must be configured." >&2
+            exit 1
+          fi
+        env:
+          DEMO_RESET_URL: ${{ secrets.DEMO_RESET_URL }}
+          DEMO_RESET_TOKEN: ${{ secrets.DEMO_RESET_TOKEN }}
+
+      - name: POST idempotent reset (retry once on 5xx)
+        shell: bash
+        run: |
+          set -u
+          url="${DEMO_RESET_URL%/}/v1/demo/reset"
+          key="prooftrace-github-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+
+          request_reset() {
+            curl --silent --show-error \
+              --connect-timeout 10 \
+              --max-time 120 \
+              --output "$response_file" \
+              --write-out '%{http_code}' \
+              --request POST "$url" \
+              --header "Authorization: Bearer ${DEMO_RESET_TOKEN}" \
+              --header "Idempotency-Key: ${key}" \
+              --header "Accept: application/json"
+          }
+
+          set +e
+          status="$(request_reset)"
+          curl_code=$?
+          set -e
+
+          if [ "$curl_code" -ne 0 ]; then
+            echo "Reset request failed at transport layer (curl ${curl_code}); retrying once in 30 seconds." >&2
+            sleep 30
+            set +e
+            status="$(request_reset)"
+            curl_code=$?
+            set -e
+          elif [ "${status:-000}" -ge 500 ] 2>/dev/null; then
+            echo "Reset returned HTTP ${status}; retrying once in 30 seconds with the same idempotency key." >&2
+            sleep 30
+            set +e
+            status="$(request_reset)"
+            curl_code=$?
+            set -e
+          fi
+
+          if [ "$curl_code" -ne 0 ]; then
+            echo "Reset retry failed at transport layer (curl ${curl_code})." >&2
+            exit 1
+          fi
+
+          case "$status" in
+            2??)
+              echo "Demo reset completed (HTTP ${status})."
+              ;;
+            409)
+              echo "Demo reset deferred because a review is active (HTTP 409); the scheduler will retry later."
+              ;;
+            *)
+              echo "Demo reset failed (HTTP ${status})." >&2
+              exit 1
+              ;;
+          esac
+        env:
+          DEMO_RESET_URL: ${{ secrets.DEMO_RESET_URL }}
+          DEMO_RESET_TOKEN: ${{ secrets.DEMO_RESET_TOKEN }}

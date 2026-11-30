@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
+  <title id="title">ProofTrace deployment architecture</title>
+  <desc id="desc">Browser loads the three-page static frontend from Qoder Sites and calls a single-instance Render FastAPI service over HTTPS and WSS. The service uses PostgreSQL, a persistent job worker, temporary storage, startup self-healing, and idempotent demo reset from an in-process scheduler or GitHub Actions.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#52606D"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#355CFF"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#172B4D" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      .title { font: 700 30px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172B4D; }
+      .subtitle { font: 16px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52606D; }
+      .group { font: 700 18px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172B4D; }
+      .boxTitle { font: 700 18px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172B4D; }
+      .boxText { font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52606D; }
+      .label { font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52606D; }
+      .note { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52606D; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="960" fill="#F7F9FC"/>
+  <text x="60" y="62" class="title">ProofTrace deployment architecture</text>
+  <text x="60" y="92" class="subtitle">Three static product pages · single-instance FastAPI · PostgreSQL · startup self-heal · scheduled demo reset</text>
+
+  <rect x="40" y="290" width="220" height="150" rx="18" fill="#FFFFFF" stroke="#355CFF" stroke-width="2" filter="url(#shadow)"/>
+  <text x="160" y="338" text-anchor="middle" class="boxTitle">Browser</text>
+  <text x="160" y="368" text-anchor="middle" class="boxText">workspace.html</text>
+  <text x="160" y="391" text-anchor="middle" class="boxText">review.html · delivery.html</text>
+  <text x="160" y="416" text-anchor="middle" class="boxText">sessionStorage token</text>
+
+  <rect x="330" y="290" width="270" height="150" rx="18" fill="#EEF2FF" stroke="#355CFF" stroke-width="2" filter="url(#shadow)"/>
+  <text x="465" y="326" text-anchor="middle" class="group">Qoder Sites</text>
+  <text x="465" y="357" text-anchor="middle" class="boxTitle">Next.js static export</text>
+  <text x="465" y="384" text-anchor="middle" class="boxText">real .html files</text>
+  <text x="465" y="407" text-anchor="middle" class="boxText">no SSR · no SPA rewrite</text>
+
+  <rect x="680" y="140" width="710" height="690" rx="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="680" y="140" width="710" height="62" rx="24" fill="#172B4D"/>
+  <rect x="680" y="176" width="710" height="26" fill="#172B4D"/>
+  <text x="710" y="178" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Render · free tier · one Docker Web Service</text>
+
+  <rect x="725" y="245" width="270" height="120" rx="16" fill="#EEF2FF" stroke="#355CFF" stroke-width="2"/>
+  <text x="860" y="282" text-anchor="middle" class="boxTitle">FastAPI</text>
+  <text x="860" y="309" text-anchor="middle" class="boxText">/v1 · /health · /ready</text>
+  <text x="860" y="333" text-anchor="middle" class="boxText">Alembic on container start</text>
+
+  <rect x="1050" y="245" width="300" height="120" rx="16" fill="#ECFDF3" stroke="#16865C" stroke-width="2"/>
+  <text x="1200" y="282" text-anchor="middle" class="boxTitle">WebSocket Hub</text>
+  <text x="1200" y="309" text-anchor="middle" class="boxText">ticket + snapshot + heartbeat</text>
+  <text x="1200" y="333" text-anchor="middle" class="boxText">5s polling fallback</text>
+
+  <rect x="725" y="430" width="270" height="120" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <text x="860" y="467" text-anchor="middle" class="boxTitle">PostgreSQL 16</text>
+  <text x="860" y="494" text-anchor="middle" class="boxText">projects · evidence · issues</text>
+  <text x="860" y="518" text-anchor="middle" class="boxText">jobs · outbox · generation</text>
+
+  <rect x="1050" y="430" width="300" height="120" rx="16" fill="#FFF7ED" stroke="#B7791F" stroke-width="2"/>
+  <text x="1200" y="467" text-anchor="middle" class="boxTitle">Persistent Job Worker</text>
+  <text x="1200" y="494" text-anchor="middle" class="boxText">parse · review · report</text>
+  <text x="1200" y="518" text-anchor="middle" class="boxText">leases + retry recovery</text>
+
+  <rect x="725" y="615" width="270" height="120" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <text x="860" y="652" text-anchor="middle" class="boxTitle">/app/storage</text>
+  <text x="860" y="679" text-anchor="middle" class="boxText">temporary PDFs and reports</text>
+  <text x="860" y="703" text-anchor="middle" class="boxText">rebuilt after restart</text>
+
+  <rect x="1050" y="615" width="300" height="120" rx="16" fill="#FEF2F2" stroke="#C2413B" stroke-width="2"/>
+  <text x="1200" y="650" text-anchor="middle" class="boxTitle">Self-heal / Demo reset</text>
+  <text x="1200" y="677" text-anchor="middle" class="boxText">advisory lock · idempotent</text>
+  <text x="1200" y="701" text-anchor="middle" class="boxText">generation + fixture restore</text>
+
+  <rect x="330" y="705" width="270" height="105" rx="16" fill="#FFFFFF" stroke="#355CFF" stroke-width="2"/>
+  <text x="465" y="741" text-anchor="middle" class="boxTitle">In-process scheduler</text>
+  <text x="465" y="768" text-anchor="middle" class="boxText">python -m app.services.demo.scheduler</text>
+  <text x="465" y="791" text-anchor="middle" class="boxText">daily fallback</text>
+
+  <rect x="40" y="705" width="220" height="105" rx="16" fill="#FFFFFF" stroke="#16865C" stroke-width="2"/>
+  <text x="150" y="742" text-anchor="middle" class="boxTitle">GitHub Actions</text>
+  <text x="150" y="769" text-anchor="middle" class="boxText">daily 18:00 UTC</text>
+  <text x="150" y="792" text-anchor="middle" class="boxText">workflow_dispatch</text>
+
+  <path d="M260 350 L330 350" fill="none" stroke="#355CFF" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <text x="295" y="332" text-anchor="middle" class="label">HTTPS</text>
+
+  <path d="M260 405 C470 520, 570 285, 725 285" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="510" y="425" text-anchor="middle" class="label">HTTPS /v1</text>
+
+  <path d="M260 430 C480 570, 760 430, 1050 305" fill="none" stroke="#16865C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="700" y="410" text-anchor="middle" class="label">WSS /v1/ws</text>
+
+  <path d="M600 370 C630 370, 650 360, 680 350" fill="none" stroke="#355CFF" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arrowBlue)"/>
+  <text x="625" y="312" text-anchor="middle" class="label">static assets</text>
+
+  <path d="M860 365 L860 430" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M995 305 L1050 305" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M1200 365 L1200 430" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M995 490 L1050 490" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M860 550 L860 615" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M1200 550 L1200 615" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M995 675 L1050 675" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M995 705 C1030 730, 1040 740, 1050 715" fill="none" stroke="#52606D" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <path d="M600 745 C760 745, 900 745, 1050 690" fill="none" stroke="#355CFF" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="820" y="727" text-anchor="middle" class="label">POST reset · bearer token</text>
+
+  <path d="M150 705 C150 640, 330 640, 450 705" fill="none" stroke="#16865C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="245" y="630" text-anchor="middle" class="label">idempotency key</text>
+
+  <text x="60" y="880" class="note">Startup: create storage → acquire advisory lock → ensure synthetic fixtures → rebuild missing PDFs/reports → recover jobs.</text>
+  <text x="60" y="906" class="note">Reset: validate independent token → reject active WebSocket sessions → restore fixtures → increment generation → invalidate clients.</text>
+  <text x="60" y="932" class="note">Honest status: configuration complete; no public deployment or push performed by this work package.</text>
+</svg>

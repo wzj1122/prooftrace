@@ -1,0 +1,5076 @@
+openapi: 3.1.0
+info:
+  title: ProofTrace API
+  version: 1.0.0
+  description: ProofTrace HTTP and realtime contract derived from the live FastAPI OpenAPI. The /v1 prefix is carried by the
+    server URL; health endpoints override it at path level. Response bodies that FastAPI leaves untyped are defined from their
+    router/service implementations. Runtime errors use the flat ErrorEnvelope returned by the backend exception handlers.
+servers:
+- url: https://api.prooftrace.example/v1
+  description: ProofTrace API; /v1 is the backend router prefix
+security:
+- bearerAuth: []
+tags:
+- name: Health
+- name: Auth
+- name: Demo
+- name: Projects
+- name: Graph
+- name: Papers
+- name: Matrices
+- name: Claims
+- name: Evidence
+- name: Reviews
+- name: Tasks
+- name: Reports
+- name: Realtime
+paths:
+  /health:
+    get:
+      tags:
+      - Health
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Process is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    servers:
+    - url: https://api.prooftrace.example
+      description: Health endpoints are outside /v1
+  /ready:
+    get:
+      tags:
+      - Health
+      summary: Ready
+      operationId: ready_ready_get
+      responses:
+        '200':
+          description: Database and storage are ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        '503':
+          description: Database or storage is not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      security: []
+    servers:
+    - url: https://api.prooftrace.example
+      description: Health endpoints are outside /v1
+  /auth/demo-login:
+    post:
+      tags:
+      - Auth
+      summary: Demo Login Endpoint
+      operationId: demo_login_endpoint_v1_auth_demo_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoLoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoLoginResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security: []
+  /auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Logout Endpoint
+      operationId: logout_endpoint_v1_auth_logout_post
+      responses:
+        '204':
+          description: Successful Response
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /demo/reset:
+    post:
+      tags:
+      - Demo
+      summary: Demo Reset
+      operationId: demo_reset_v1_demo_reset_post
+      parameters:
+      - name: authorization
+        in: header
+        required: true
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          title: Idempotency-Key
+      responses:
+        '200':
+          description: Demo data reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoResetOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+      - demoResetAuth: []
+  /projects:
+    get:
+      tags:
+      - Projects
+      summary: List Projects
+      operationId: list_projects_v1_projects_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+        description: Opaque base64url cursor returned in next_page_token.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: page_size
+        in: query
+        required: false
+        deprecated: true
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 100
+            minimum: 1
+          - type: 'null'
+          deprecated: true
+          title: Page Size
+        description: Backward-compatible alias for limit; takes precedence when supplied.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectListOut'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      description: Returns a stable page ordered by created_at and id descending. cursor and
+        next_page_token are opaque base64url values; malformed cursors return 400. limit defaults
+        to 20, and deprecated page_size remains a compatible alias.
+    post:
+      tags:
+      - Projects
+      summary: Create Project
+      operationId: create_project_v1_projects_post
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{project_id}:
+    get:
+      tags:
+      - Projects
+      summary: Get Project
+      operationId: get_project_v1_projects__project_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Projects
+      summary: Delete Project
+      operationId: delete_project_v1_projects__project_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /projects/{project_id}/members:
+    get:
+      tags:
+      - Projects
+      summary: List Members
+      operationId: list_members_v1_projects__project_id__members_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+        description: Opaque base64url cursor returned in next_cursor.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberListOut'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: Returns a stable page ordered by membership creation time and user id.
+        Malformed cursors return 400.
+    post:
+      tags:
+      - Projects
+      summary: Add Member
+      operationId: add_member_v1_projects__project_id__members_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /projects/{project_id}/graph:
+    get:
+      tags:
+      - Graph
+      summary: Get Graph
+      operationId: getProjectGraph
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: claim_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Claim Id
+      responses:
+        '200':
+          description: One-hop claim/evidence/paper graph
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceGraph'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /projects/{project_id}/activity:
+    get:
+      tags:
+      - Graph
+      summary: List Activity
+      operationId: listProjectActivity
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: target_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Target Id
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityPage'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /projects/{project_id}/papers:
+    post:
+      tags:
+      - Papers
+      summary: Create Paper Upload
+      operationId: create_paper_upload_v1_projects__project_id__papers_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperUploadCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperUploadOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - Papers
+      summary: List Papers
+      operationId: list_papers_v1_projects__project_id__papers_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /uploads/{upload_id}:
+    put:
+      tags:
+      - Papers
+      summary: Put Paper Upload
+      operationId: put_paper_upload_v1_uploads__upload_id__put
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: upload_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Upload Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          $ref: '#/components/responses/Gone'
+      requestBody:
+        required: true
+        content:
+          application/pdf:
+            schema:
+              type: string
+              format: binary
+  /uploads/{upload_id}/complete:
+    post:
+      tags:
+      - Papers
+      summary: Complete Paper Upload
+      operationId: complete_paper_upload_v1_uploads__upload_id__complete_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: upload_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Upload Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /papers/{paper_id}:
+    get:
+      tags:
+      - Papers
+      summary: Get Paper
+      operationId: get_paper_v1_papers__paper_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Paper Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Papers
+      summary: Delete Paper
+      operationId: delete_paper_v1_papers__paper_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Paper Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /papers/{paper_id}/reparse:
+    post:
+      tags:
+      - Papers
+      summary: Reparse Paper
+      operationId: reparse_paper_v1_papers__paper_id__reparse_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Paper Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /papers/{paper_id}/pages/{page_number}:
+    get:
+      tags:
+      - Papers
+      summary: Get Paper Page
+      operationId: get_paper_page_v1_papers__paper_id__pages__page_number__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Paper Id
+      - name: page_number
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Page Number
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperPageOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /papers/{paper_id}/content:
+    get:
+      tags:
+      - Papers
+      summary: Get Paper Content
+      operationId: get_paper_content_v1_papers__paper_id__content_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Paper Id
+      - name: Range
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Range
+      - name: If-Range
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-Range
+      responses:
+        '200':
+          description: Complete authenticated PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Accept-Ranges: &id001
+              schema:
+                type: string
+                enum:
+                - bytes
+            ETag: &id002
+              schema:
+                type: string
+            Cache-Control: &id003
+              schema:
+                type: string
+                enum:
+                - private, no-cache
+        '206':
+          description: Authenticated PDF byte range
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Accept-Ranges: *id001
+            ETag: *id002
+            Cache-Control: *id003
+            Content-Range:
+              schema:
+                type: string
+                pattern: ^bytes [0-9]+-[0-9]+/[0-9]+$
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /papers/{paper_id}/search:
+    get:
+      tags:
+      - Papers
+      summary: Search Paper
+      operationId: search_paper_v1_papers__paper_id__search_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: paper_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Paper Id
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 500
+          title: Q
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+        description: Opaque base64url cursor returned in next_cursor.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperSearchOut'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: Returns matching text blocks in stable page and block-index order. The cursor
+        is applied as a keyset boundary and malformed cursors return 400.
+  /projects/{project_id}/matrices:
+    get:
+      tags:
+      - Matrices
+      summary: List Matrices
+      operationId: list_matrices_v1_projects__project_id__matrices_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatrixListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Matrices
+      summary: Create Matrix
+      operationId: create_matrix_v1_projects__project_id__matrices_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatrixCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatrixOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /matrices/{matrix_id}:
+    get:
+      tags:
+      - Matrices
+      summary: Get Matrix
+      operationId: get_matrix_v1_matrices__matrix_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: matrix_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Matrix Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatrixOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Matrices
+      summary: Patch Matrix
+      operationId: patch_matrix_v1_matrices__matrix_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: matrix_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Matrix Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          title: If-Match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatrixPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatrixOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /matrices/{matrix_id}/cells/{cell_id}:
+    patch:
+      tags:
+      - Matrices
+      summary: Update Matrix Cell
+      operationId: update_matrix_cell_v1_matrices__matrix_id__cells__cell_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: matrix_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Matrix Id
+      - name: cell_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Cell Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          title: If-Match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatrixCellUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatrixCellOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /projects/{project_id}/claims:
+    post:
+      tags:
+      - Claims
+      summary: Create Claim
+      operationId: create_claim_v1_projects__project_id__claims_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags:
+      - Claims
+      summary: List Claims
+      operationId: list_claims_v1_projects__project_id__claims_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /claims/{claim_id}/evidence:
+    get:
+      tags:
+      - Evidence
+      summary: List Claim Evidence
+      operationId: list_claim_evidence_v1_claims__claim_id__evidence_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: claim_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Claim Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Evidence
+      summary: Create Evidence
+      operationId: create_evidence_v1_claims__claim_id__evidence_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: claim_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Claim Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /evidence/{evidence_id}:
+    patch:
+      tags:
+      - Evidence
+      summary: Update Evidence
+      operationId: update_evidence_v1_evidence__evidence_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: evidence_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evidence Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    delete:
+      tags:
+      - Evidence
+      summary: Delete Evidence
+      operationId: delete_evidence_v1_evidence__evidence_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: evidence_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evidence Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /projects/{project_id}/review-sessions:
+    get:
+      tags:
+      - Reviews
+      summary: List Review Sessions
+      operationId: list_review_sessions_v1_projects__project_id__review_sessions_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSessionListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Reviews
+      summary: Create Review Session
+      operationId: create_review_session_v1_projects__project_id__review_sessions_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSessionCreate'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSessionOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /review-sessions/{session_id}:
+    get:
+      tags:
+      - Reviews
+      summary: Get Review Session
+      operationId: get_review_session_v1_review_sessions__session_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSessionOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review-sessions/{session_id}/issues:
+    get:
+      tags:
+      - Reviews
+      summary: List Review Issues
+      operationId: list_review_issues_v1_review_sessions__session_id__issues_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
+          title: Status
+      - name: severity
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
+          title: Severity
+      - name: assignee_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Reviews
+      summary: Create Review Issue
+      operationId: create_review_issue_v1_review_sessions__session_id__issues_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewIssueOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /issues/{issue_id}:
+    get:
+      tags:
+      - Reviews
+      summary: Get Review Issue
+      operationId: get_review_issue_v1_issues__issue_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewIssueOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Reviews
+      summary: Update Review Issue
+      operationId: update_review_issue_v1_issues__issue_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          title: If-Match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewIssueOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /issues/{issue_id}/transitions:
+    post:
+      tags:
+      - Reviews
+      summary: Transition Review Issue
+      operationId: transition_review_issue_v1_issues__issue_id__transitions_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          title: If-Match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueTransitionRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewIssueOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    get:
+      tags:
+      - Reviews
+      summary: List Issue Transitions
+      operationId: list_issue_transitions_v1_issues__issue_id__transitions_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueTransitionPage'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /issues/{issue_id}/resolve:
+    post:
+      tags:
+      - Reviews
+      summary: Resolve Issue
+      operationId: resolve_issue_v1_issues__issue_id__resolve_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          title: If-Match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveIssueRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewIssueOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /issues/{issue_id}/comments:
+    get:
+      tags:
+      - Reviews
+      summary: List Issue Comments
+      operationId: list_issue_comments_v1_issues__issue_id__comments_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Reviews
+      summary: Create Issue Comment
+      operationId: create_issue_comment_v1_issues__issue_id__comments_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /issues/{issue_id}/comments/{comment_id}:
+    patch:
+      tags:
+      - Reviews
+      summary: Edit Issue Comment
+      operationId: edit_issue_comment_v1_issues__issue_id__comments__comment_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: comment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Comment Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    delete:
+      tags:
+      - Reviews
+      summary: Delete Issue Comment
+      operationId: delete_issue_comment_v1_issues__issue_id__comments__comment_id__delete
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      - name: comment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Comment Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /issues/{issue_id}/evidence:
+    post:
+      tags:
+      - Reviews
+      summary: Add Issue Evidence
+      operationId: add_issue_evidence_v1_issues__issue_id__evidence_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Issue Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /review-sessions/{session_id}/complete:
+    post:
+      tags:
+      - Reviews
+      summary: Complete Review Session
+      operationId: complete_review_session_v1_review_sessions__session_id__complete_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSessionOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /projects/{project_id}/tasks:
+    get:
+      tags:
+      - Tasks
+      summary: List Project Tasks
+      operationId: list_project_tasks_v1_projects__project_id__tasks_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 100
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tasks/{task_id}:
+    get:
+      tags:
+      - Tasks
+      summary: Get Task
+      operationId: get_task_v1_tasks__task_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Task Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Tasks
+      summary: Patch Task
+      operationId: patch_task_v1_tasks__task_id__patch
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Task Id
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          title: If-Match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /projects/{project_id}/reports:
+    post:
+      tags:
+      - Reports
+      summary: Create Report
+      operationId: create_report_v1_projects__project_id__reports_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags:
+      - Reports
+      summary: List Reports
+      operationId: list_reports_v1_projects__project_id__reports_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportListOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reports/{report_id}:
+    get:
+      tags:
+      - Reports
+      summary: Get Report
+      operationId: get_report_v1_reports__report_id__get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Report Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reports/{report_id}/preview:
+    get:
+      tags:
+      - Reports
+      summary: Preview Report
+      operationId: preview_report_v1_reports__report_id__preview_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Report Id
+      responses:
+        '200':
+          description: Immutable report snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportSnapshot'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /reports/{report_id}/retry:
+    post:
+      tags:
+      - Reports
+      summary: Retry Report
+      operationId: retry_report_v1_reports__report_id__retry_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Report Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /reports/{report_id}/download:
+    get:
+      tags:
+      - Reports
+      summary: Download Report
+      operationId: download_report_v1_reports__report_id__download_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Report Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDownloadOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /reports/{report_id}/file:
+    get:
+      tags:
+      - Reports
+      summary: Download Report File
+      operationId: download_report_file_v1_reports__report_id__file_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Report Id
+      responses:
+        '200':
+          description: Authenticated generated report file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /review-sessions/{session_id}/ws-ticket:
+    post:
+      tags:
+      - Realtime
+      summary: Create Ws Ticket
+      operationId: create_ws_ticket_v1_review_sessions__session_id__ws_ticket_post
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      - name: origin
+        in: header
+        required: true
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Origin
+        description: Exact browser Origin allowed by PUBLIC_ORIGINS.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WsTicketOut'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /review-sessions/{session_id}/snapshot:
+    get:
+      tags:
+      - Realtime
+      summary: Review Snapshot
+      operationId: review_snapshot_v1_review_sessions__session_id__snapshot_get
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Session Id
+      responses:
+        '200':
+          description: Authoritative realtime snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSnapshot'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+x-websocket:
+  path: /ws/review/{session_id}
+  description: Ticket-authenticated review socket. The ticket is single-use and expires after 60 seconds; Origin must exactly
+    match PUBLIC_ORIGINS.
+  parameters:
+  - name: session_id
+    in: path
+    required: true
+    schema: &id004
+      type: string
+      format: uuid
+  - name: ticket
+    in: query
+    required: true
+    schema:
+      type: string
+    description: Value returned by POST /review-sessions/{session_id}/ws-ticket.
+  heartbeatIntervalSeconds: 5
+  events:
+  - heartbeat
+  - presence.joined
+  - presence.left
+  - issue.created
+  - issue.updated
+  - issue.comment_added
+  - evidence.added
+  - evidence.updated
+  - evidence.deleted
+  - task.updated
+  - typing.started
+  - typing.stopped
+  eventSchema:
+    $ref: '#/components/schemas/RealtimeEvent'
+  snapshotSchema:
+    $ref: '#/components/schemas/ReviewSnapshot'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    demoResetAuth:
+      type: http
+      scheme: bearer
+      description: Independent DEMO_RESET_TOKEN, not a member JWT.
+  responses:
+    BadRequest:
+      description: Request or domain validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Missing, invalid, or expired credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: The member lacks permission for this action
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Resource not found or outside the accessible project
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Version, idempotency, or domain-state conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Gone:
+      description: Upload URL has expired
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    UnprocessableEntity:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalServerError:
+      description: Unhandled server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+  schemas:
+    ActivityOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        actor_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Actor Id
+        action:
+          type: string
+          title: Action
+        target_type:
+          type: string
+          title: Target Type
+        target_id:
+          type: string
+          title: Target Id
+        metadata:
+          additionalProperties: true
+          type: object
+          title: Metadata
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - project_id
+      - action
+      - target_type
+      - target_id
+      - created_at
+      title: ActivityOut
+    ActivityPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ActivityOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: ActivityPage
+    BoundingBox:
+      properties:
+        x:
+          type: number
+          title: X
+        y:
+          type: number
+          title: Y
+        width:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Width
+        height:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Height
+      type: object
+      required:
+      - x
+      - y
+      - width
+      - height
+      title: BoundingBox
+    ClaimCreate:
+      properties:
+        text:
+          type: string
+          maxLength: 5000
+          minLength: 1
+          title: Text
+        claim_type:
+          type: string
+          pattern: ^[a-z_]+$
+          title: Claim Type
+          default: review_claim
+      type: object
+      required:
+      - text
+      title: ClaimCreate
+    ClaimListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ClaimOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: ClaimListOut
+    ClaimOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        text:
+          type: string
+          title: Text
+        claim_type:
+          type: string
+          title: Claim Type
+        sufficiency:
+          type: string
+          title: Sufficiency
+        created_by:
+          type: string
+          format: uuid
+          title: Created By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - project_id
+      - text
+      - claim_type
+      - sufficiency
+      - created_by
+      - created_at
+      - updated_at
+      title: ClaimOut
+    CommentCreate:
+      properties:
+        body:
+          type: string
+          maxLength: 5000
+          minLength: 1
+          title: Body
+        anchor:
+          anyOf:
+          - $ref: '#/components/schemas/SourceAnchor'
+          - type: 'null'
+      type: object
+      required:
+      - body
+      title: CommentCreate
+    CommentListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/CommentOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: CommentListOut
+    CommentOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        issue_id:
+          type: string
+          format: uuid
+          title: Issue Id
+        author_id:
+          type: string
+          format: uuid
+          title: Author Id
+        body:
+          type: string
+          title: Body
+        anchor:
+          anyOf:
+          - $ref: '#/components/schemas/SourceAnchor'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        edited_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Edited At
+      type: object
+      required:
+      - id
+      - issue_id
+      - author_id
+      - body
+      - created_at
+      title: CommentOut
+    CommentUpdate:
+      properties:
+        body:
+          type: string
+          maxLength: 5000
+          minLength: 1
+          title: Body
+      type: object
+      required:
+      - body
+      title: CommentUpdate
+    DemoLoginRequest:
+      properties:
+        member_id:
+          anyOf:
+          - type: string
+            maxLength: 40
+            minLength: 1
+          - type: 'null'
+          title: Member Id
+      type: object
+      title: DemoLoginRequest
+    DemoLoginResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        expires_in:
+          type: integer
+          title: Expires In
+          default: 3600
+        user:
+          $ref: '#/components/schemas/UserOut'
+      type: object
+      required:
+      - access_token
+      - expires_at
+      - user
+      title: DemoLoginResponse
+    EvidenceCreate:
+      properties:
+        paper_id:
+          type: string
+          format: uuid
+          title: Paper Id
+        claim_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Claim Id
+        relation:
+          type: string
+          pattern: ^(supports|contradicts|qualifies|context)$
+          title: Relation
+        quote:
+          type: string
+          maxLength: 3000
+          minLength: 1
+          title: Quote
+        page_number:
+          type: integer
+          minimum: 1.0
+          title: Page Number
+        bbox:
+          anyOf:
+          - $ref: '#/components/schemas/BoundingBox'
+          - type: 'null'
+        text_block_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Text Block Id
+        extraction_version:
+          type: integer
+          minimum: 0.0
+          title: Extraction Version
+          default: 0
+        method_note:
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Method Note
+        confidence:
+          anyOf:
+          - type: string
+            pattern: ^(high|medium|low)$
+          - type: 'null'
+          title: Confidence
+        verified:
+          type: boolean
+          title: Verified
+          default: false
+      type: object
+      required:
+      - paper_id
+      - relation
+      - quote
+      - page_number
+      title: EvidenceCreate
+    EvidenceListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/EvidenceOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: EvidenceListOut
+    EvidenceOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        claim_id:
+          type: string
+          format: uuid
+          title: Claim Id
+        issue_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Issue Id
+        paper_id:
+          type: string
+          format: uuid
+          title: Paper Id
+        relation:
+          type: string
+          title: Relation
+        quote:
+          type: string
+          title: Quote
+        page_number:
+          type: integer
+          title: Page Number
+        bbox:
+          anyOf:
+          - $ref: '#/components/schemas/BoundingBox'
+          - type: 'null'
+        text_block_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Text Block Id
+        extraction_version:
+          type: integer
+          title: Extraction Version
+        method_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method Note
+        confidence:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Confidence
+        verified:
+          type: boolean
+          title: Verified
+        verified_by:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Verified By
+        verified_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Verified At
+        anchor_status:
+          type: string
+          title: Anchor Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - claim_id
+      - paper_id
+      - relation
+      - quote
+      - page_number
+      - extraction_version
+      - verified
+      - anchor_status
+      - created_at
+      title: EvidenceOut
+    EvidenceUpdate:
+      properties:
+        quote:
+          anyOf:
+          - type: string
+            maxLength: 3000
+            minLength: 1
+          - type: 'null'
+          title: Quote
+        relation:
+          anyOf:
+          - type: string
+            pattern: ^(supports|contradicts|qualifies|context)$
+          - type: 'null'
+          title: Relation
+        verified:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Verified
+        method_note:
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Method Note
+      type: object
+      title: EvidenceUpdate
+    IssueCreate:
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Title
+        description:
+          type: string
+          maxLength: 5000
+          minLength: 1
+          title: Description
+        issue_type:
+          type: string
+          pattern: ^(insufficient_evidence|conflicting_evidence|overstated_claim|citation_mismatch|method_mismatch|missing_comparison|other)$
+          title: Issue Type
+        severity:
+          type: string
+          pattern: ^(blocker|major|minor|suggestion)$
+          title: Severity
+        assignee_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+        due_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Due At
+        anchor:
+          anyOf:
+          - $ref: '#/components/schemas/SourceAnchor'
+          - type: 'null'
+        evidence_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Evidence Ids
+        suggested_action:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Suggested Action
+        resolution_criteria:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Resolution Criteria
+        source:
+          type: string
+          pattern: ^(ai|human)$
+          title: Source
+          default: human
+      type: object
+      required:
+      - title
+      - description
+      - issue_type
+      - severity
+      - resolution_criteria
+      title: IssueCreate
+    IssueListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ReviewIssueOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: IssueListOut
+    IssueTransitionOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        issue_id:
+          type: string
+          format: uuid
+          title: Issue Id
+        from_status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: From Status
+        to_status:
+          type: string
+          title: To Status
+        actor_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Actor Id
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - issue_id
+      - to_status
+      - created_at
+      title: IssueTransitionOut
+    IssueTransitionPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/IssueTransitionOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: IssueTransitionPage
+    IssueTransitionRequest:
+      properties:
+        to_status:
+          type: string
+          pattern: ^(open|triage|assigned|evidence_added|pending_recheck|resolved|dismissed)$
+          title: To Status
+        note:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Note
+        reviewer_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Reviewer Id
+        assignee_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+        evidence_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Evidence Ids
+        matrix_change:
+          type: boolean
+          title: Matrix Change
+          default: false
+      type: object
+      required:
+      - to_status
+      title: IssueTransitionRequest
+    IssueUpdate:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 200
+            minLength: 1
+          - type: 'null'
+          title: Title
+        description:
+          anyOf:
+          - type: string
+            maxLength: 5000
+            minLength: 1
+          - type: 'null'
+          title: Description
+        severity:
+          anyOf:
+          - type: string
+            pattern: ^(blocker|major|minor|suggestion)$
+          - type: 'null'
+          title: Severity
+        status:
+          anyOf:
+          - type: string
+            pattern: ^(open|triage|assigned|evidence_added|pending_recheck|resolved|dismissed)$
+          - type: 'null'
+          title: Status
+        assignee_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+        due_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Due At
+        resolution_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Resolution Summary
+      type: object
+      title: IssueUpdate
+    MatrixCellOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        matrix_id:
+          type: string
+          format: uuid
+          title: Matrix Id
+        row_key:
+          type: string
+          title: Row Key
+        paper_id:
+          type: string
+          format: uuid
+          title: Paper Id
+        value:
+          type: string
+          title: Value
+        evidence_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Evidence Ids
+        status:
+          type: string
+          title: Status
+        version:
+          type: integer
+          title: Version
+        updated_by:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Updated By
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - matrix_id
+      - row_key
+      - paper_id
+      - value
+      - evidence_ids
+      - status
+      - version
+      - updated_at
+      title: MatrixCellOut
+    MatrixCellUpdate:
+      properties:
+        value:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Value
+        status:
+          anyOf:
+          - type: string
+            pattern: ^(empty|draft|verified|conflicted)$
+          - type: 'null'
+          title: Status
+        evidence_ids:
+          anyOf:
+          - items:
+              type: string
+              format: uuid
+            type: array
+          - type: 'null'
+          title: Evidence Ids
+      type: object
+      title: MatrixCellUpdate
+    MatrixCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Name
+        paper_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Paper Ids
+        rows:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/MatrixRowDefinition'
+            type: array
+          - type: 'null'
+          title: Rows
+      type: object
+      required:
+      - name
+      - paper_ids
+      title: MatrixCreate
+    MatrixListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/MatrixOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: MatrixListOut
+    MatrixOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        name:
+          type: string
+          title: Name
+        version:
+          type: integer
+          title: Version
+        rows:
+          items:
+            $ref: '#/components/schemas/MatrixRowDefinition'
+          type: array
+          title: Rows
+        columns:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Columns
+        cells:
+          items:
+            $ref: '#/components/schemas/MatrixCellOut'
+          type: array
+          title: Cells
+      type: object
+      required:
+      - id
+      - project_id
+      - name
+      - version
+      - rows
+      - columns
+      - cells
+      title: MatrixOut
+    MatrixPatch:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 200
+            minLength: 1
+          - type: 'null'
+          title: Name
+        rows:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/MatrixRowDefinition'
+            type: array
+          - type: 'null'
+          title: Rows
+        columns:
+          anyOf:
+          - items:
+              type: string
+              format: uuid
+            type: array
+          - type: 'null'
+          title: Columns
+      type: object
+      title: MatrixPatch
+    MatrixRowDefinition:
+      properties:
+        key:
+          type: string
+          title: Key
+        label:
+          type: string
+          title: Label
+        prompt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Prompt
+      type: object
+      required:
+      - key
+      - label
+      title: MatrixRowDefinition
+    MemberCreate:
+      properties:
+        member_id:
+          type: string
+          maxLength: 40
+          minLength: 1
+          title: Member Id
+        role:
+          $ref: '#/components/schemas/ProjectRole'
+      type: object
+      required:
+      - member_id
+      - role
+      title: MemberCreate
+    MemberListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/MemberOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: MemberListOut
+    MemberOut:
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        name:
+          type: string
+          title: Name
+        email:
+          type: string
+          title: Email
+        role:
+          $ref: '#/components/schemas/ProjectRole'
+      type: object
+      required:
+      - user_id
+      - name
+      - email
+      - role
+      title: MemberOut
+    PaperListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/PaperOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: PaperListOut
+    PaperOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        title:
+          type: string
+          title: Title
+        title_zh:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Title Zh
+        authors:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authors
+        year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Year
+        doi:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Doi
+        file_name:
+          type: string
+          title: File Name
+        page_count:
+          type: integer
+          title: Page Count
+        parse_status:
+          type: string
+          title: Parse Status
+        parse_version:
+          type: integer
+          title: Parse Version
+        parse_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Parse Error
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - project_id
+      - title
+      - file_name
+      - page_count
+      - parse_status
+      - parse_version
+      - created_at
+      title: PaperOut
+    PaperPageOut:
+      properties:
+        paper_id:
+          type: string
+          format: uuid
+          title: Paper Id
+        page_number:
+          type: integer
+          title: Page Number
+        blocks:
+          items:
+            $ref: '#/components/schemas/TextBlockOut'
+          type: array
+          title: Blocks
+      type: object
+      required:
+      - paper_id
+      - page_number
+      - blocks
+      title: PaperPageOut
+    PaperSearchItem:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        page_number:
+          type: integer
+          title: Page Number
+        block_index:
+          type: integer
+          title: Block Index
+        text:
+          type: string
+          title: Text
+        bbox:
+          $ref: '#/components/schemas/BoundingBox'
+      type: object
+      required:
+      - id
+      - page_number
+      - block_index
+      - text
+      - bbox
+      title: PaperSearchItem
+    PaperSearchOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/PaperSearchItem'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: PaperSearchOut
+    PaperUploadCreate:
+      properties:
+        file_name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: File Name
+        content_type:
+          type: string
+          title: Content Type
+        size_bytes:
+          type: integer
+          maximum: 52428800.0
+          minimum: 1.0
+          title: Size Bytes
+      type: object
+      required:
+      - file_name
+      - content_type
+      - size_bytes
+      title: PaperUploadCreate
+    PaperUploadOut:
+      properties:
+        paper:
+          $ref: '#/components/schemas/PaperOut'
+        upload:
+          $ref: '#/components/schemas/UploadInstruction'
+      type: object
+      required:
+      - paper
+      - upload
+      title: PaperUploadOut
+    ProjectCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Name
+        research_question:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Research Question
+        description:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Description
+      type: object
+      required:
+      - name
+      - research_question
+      title: ProjectCreate
+    ProjectListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ProjectOut'
+          type: array
+          title: Items
+        next_page_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Page Token
+      type: object
+      required:
+      - items
+      title: ProjectListOut
+    ProjectOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        research_question:
+          type: string
+          title: Research Question
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        status:
+          type: string
+          title: Status
+        created_by:
+          type: string
+          format: uuid
+          title: Created By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - name
+      - research_question
+      - status
+      - created_by
+      - created_at
+      - updated_at
+      title: ProjectOut
+    ProjectRole:
+      type: string
+      enum:
+      - owner
+      - editor
+      - reviewer
+      - viewer
+      title: ProjectRole
+    ReportCreate:
+      properties:
+        format:
+          type: string
+          pattern: ^(pdf|markdown|csv|graph_png)$
+          title: Format
+        session_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Session Id
+        claim_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Claim Id
+          description: Limit graph exports to one claim and its direct evidence and source papers.
+        include_resolved:
+          type: boolean
+          title: Include Resolved
+          default: true
+      type: object
+      required:
+      - format
+      title: ReportCreate
+    ReportDownloadOut:
+      properties:
+        url:
+          type: string
+          title: Url
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        media_type:
+          type: string
+          title: Media Type
+        file_name:
+          type: string
+          title: File Name
+      type: object
+      required:
+      - url
+      - expires_at
+      - media_type
+      - file_name
+      title: ReportDownloadOut
+    ReportListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ReportOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: ReportListOut
+    ReportOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        session_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Session Id
+        format:
+          type: string
+          title: Format
+        status:
+          type: string
+          title: Status
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        version:
+          type: integer
+          title: Version
+        filter_snapshot:
+          additionalProperties: true
+          type: object
+          title: Filter Snapshot
+        snapshot_hash:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Snapshot Hash
+        supersedes_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Supersedes Id
+        created_by:
+          type: string
+          format: uuid
+          title: Created By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        ready_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ready At
+      type: object
+      required:
+      - id
+      - project_id
+      - format
+      - status
+      - version
+      - filter_snapshot
+      - created_by
+      - created_at
+      title: ReportOut
+    ResolveIssueRequest:
+      properties:
+        resolution_summary:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Resolution Summary
+        reviewer_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Reviewer Id
+      type: object
+      required:
+      - resolution_summary
+      title: ResolveIssueRequest
+    ReviewIssueOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        session_id:
+          type: string
+          format: uuid
+          title: Session Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        issue_type:
+          type: string
+          title: Issue Type
+        severity:
+          type: string
+          title: Severity
+        status:
+          type: string
+          title: Status
+        assignee_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+        due_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Due At
+        anchor:
+          anyOf:
+          - $ref: '#/components/schemas/SourceAnchor'
+          - type: 'null'
+        evidence_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Evidence Ids
+        suggested_action:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Suggested Action
+        resolution_criteria:
+          type: string
+          title: Resolution Criteria
+        resolution_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Resolution Summary
+        source:
+          type: string
+          title: Source
+        version:
+          type: integer
+          title: Version
+        resolved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Resolved At
+        created_by:
+          type: string
+          format: uuid
+          title: Created By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - session_id
+      - project_id
+      - title
+      - description
+      - issue_type
+      - severity
+      - status
+      - evidence_ids
+      - resolution_criteria
+      - source
+      - version
+      - created_by
+      - created_at
+      - updated_at
+      title: ReviewIssueOut
+    ReviewSessionCreate:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Title
+        mode:
+          type: string
+          pattern: ^(single_paper|cross_paper)$
+          title: Mode
+        paper_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Paper Ids
+        claim_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Claim Ids
+      type: object
+      required:
+      - mode
+      - paper_ids
+      title: ReviewSessionCreate
+    ReviewSessionListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ReviewSessionOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: ReviewSessionListOut
+    ReviewSessionOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        mode:
+          type: string
+          title: Mode
+        title:
+          type: string
+          title: Title
+        paper_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Paper Ids
+        status:
+          type: string
+          title: Status
+        started_at:
+          type: string
+          format: date-time
+          title: Started At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+      type: object
+      required:
+      - id
+      - project_id
+      - mode
+      - title
+      - paper_ids
+      - status
+      - started_at
+      title: ReviewSessionOut
+    SourceAnchor:
+      properties:
+        paper_id:
+          type: string
+          format: uuid
+          title: Paper Id
+        page_number:
+          type: integer
+          minimum: 1.0
+          title: Page Number
+        quote:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Quote
+        bbox:
+          anyOf:
+          - $ref: '#/components/schemas/BoundingBox'
+          - type: 'null'
+        text_block_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Text Block Id
+        extraction_version:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Extraction Version
+        matrix_cell_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Matrix Cell Id
+        claim_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Claim Id
+      type: object
+      required:
+      - paper_id
+      - page_number
+      title: SourceAnchor
+    TaskListOut:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/TaskOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: TaskListOut
+    TaskOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        issue_id:
+          type: string
+          format: uuid
+          title: Issue Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        title:
+          type: string
+          title: Title
+        assignee_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+        status:
+          type: string
+          title: Status
+        priority:
+          type: string
+          title: Priority
+        due_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Due At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+        version:
+          type: integer
+          title: Version
+      type: object
+      required:
+      - id
+      - issue_id
+      - project_id
+      - title
+      - status
+      - priority
+      - version
+      title: TaskOut
+    TaskUpdate:
+      properties:
+        status:
+          anyOf:
+          - type: string
+            pattern: ^(todo|in_progress|in_review|done|blocked)$
+          - type: 'null'
+          title: Status
+        assignee_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assignee Id
+        priority:
+          anyOf:
+          - type: string
+            pattern: ^(low|medium|high|urgent)$
+          - type: 'null'
+          title: Priority
+        due_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Due At
+        resolution_summary:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Resolution Summary
+        note:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Note
+      type: object
+      title: TaskUpdate
+    TextBlockOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        page_number:
+          type: integer
+          title: Page Number
+        block_type:
+          type: string
+          title: Block Type
+        text:
+          type: string
+          title: Text
+        bbox:
+          $ref: '#/components/schemas/BoundingBox'
+        confidence:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Confidence
+      type: object
+      required:
+      - id
+      - page_number
+      - block_type
+      - text
+      - bbox
+      title: TextBlockOut
+    UploadInstruction:
+      properties:
+        url:
+          type: string
+          title: Url
+        method:
+          type: string
+          title: Method
+          default: PUT
+        headers:
+          additionalProperties:
+            type: string
+          type: object
+          title: Headers
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - url
+      - headers
+      - expires_at
+      title: UploadInstruction
+    UserOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        member_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Member Id
+        email:
+          type: string
+          title: Email
+        name:
+          type: string
+          title: Name
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - email
+      - name
+      - created_at
+      title: UserOut
+    WsTicketOut:
+      properties:
+        ticket:
+          type: string
+          title: Ticket
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - ticket
+      - expires_at
+      title: WsTicketOut
+    ErrorCode:
+      type: string
+      enum:
+      - AI_TRANSITION_FORBIDDEN
+      - ASSIGNEE_REQUIRED
+      - CLAIM_REQUIRED
+      - EVIDENCE_REQUIRED
+      - FORBIDDEN
+      - HTTP_ERROR
+      - IDEMPOTENCY_CONFLICT
+      - INTERNAL_ERROR
+      - INVALID_ANCHOR
+      - INVALID_ASSIGNEE
+      - INVALID_BBOX
+      - INVALID_CLAIM
+      - INVALID_CONTENT_TYPE
+      - INVALID_CURSOR
+      - INVALID_DEMO_MEMBER
+      - INVALID_EVIDENCE
+      - INVALID_FILE_SIZE
+      - INVALID_NAME
+      - INVALID_ORIGIN
+      - INVALID_PAPER
+      - INVALID_PDF
+      - INVALID_REVIEWER
+      - INVALID_ROWS
+      - INVALID_SESSION
+      - INVALID_TRANSITION
+      - INVALID_VERSION
+      - NOTE_REQUIRED
+      - NOT_FOUND
+      - PENDING_RECHECK
+      - PROJECT_ARCHIVED
+      - RATE_LIMITED
+      - REPORT_NOT_READY
+      - SNAPSHOT_NOT_READY
+      - UNASSIGNED_MAJOR
+      - UNAUTHORIZED
+      - UNRESOLVED_BLOCKERS
+      - UPLOAD_EXPIRED
+      - UPLOAD_INCOMPLETE
+      - VALIDATION_ERROR
+      - VERSION_CONFLICT
+    ErrorEnvelope:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+        trace_id:
+          type: string
+      required:
+      - code
+      - message
+      - details
+      - trace_id
+    RealtimeEvent:
+      type: object
+      properties:
+        event_id:
+          type: string
+        type:
+          type: string
+          description: Event name; see x-websocket.events for emitted values.
+        session_id: *id004
+        sequence:
+          type: integer
+          minimum: 0
+        occurred_at:
+          type: string
+          format: date-time
+        actor_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        payload:
+          type: object
+          additionalProperties: true
+      required:
+      - event_id
+      - type
+      - session_id
+      - sequence
+      - occurred_at
+      - actor_id
+      - payload
+    ReviewSnapshot:
+      type: object
+      properties:
+        session:
+          type: object
+          properties:
+            id: *id004
+            project_id: *id004
+            status:
+              type: string
+          required:
+          - id
+          - project_id
+          - status
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              title:
+                type: string
+              status:
+                type: string
+              severity:
+                type: string
+              assignee_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              version:
+                type: integer
+            required:
+            - id
+            - title
+            - status
+            - severity
+            - assignee_id
+            - version
+        comments:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              issue_id: *id004
+              author_id: *id004
+              body:
+                type: string
+            required:
+            - id
+            - issue_id
+            - author_id
+            - body
+        evidence:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              issue_id: *id004
+              claim_id: *id004
+              relation:
+                type: string
+              anchor_status:
+                type: string
+            required:
+            - id
+            - issue_id
+            - claim_id
+            - relation
+            - anchor_status
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              issue_id: *id004
+              status:
+                type: string
+              version:
+                type: integer
+            required:
+            - id
+            - issue_id
+            - status
+            - version
+        presence:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id: *id004
+              name:
+                type: string
+            required:
+            - user_id
+            - name
+          description: Connected members with authoritative display names.
+        last_event_id:
+          type:
+          - string
+          - 'null'
+      required:
+      - session
+      - issues
+      - comments
+      - evidence
+      - tasks
+      - presence
+      - last_event_id
+    ReportSnapshot:
+      type: object
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        project:
+          type: object
+          properties:
+            id: *id004
+            name:
+              type: string
+            research_question:
+              type: string
+          required:
+          - id
+          - name
+          - research_question
+        session:
+          anyOf:
+          - type: object
+            properties:
+              id: *id004
+              title:
+                type: string
+            required:
+            - id
+            - title
+          - type: 'null'
+        papers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              title:
+                type: string
+              file_name:
+                type: string
+              page_count:
+                type: integer
+            required:
+            - id
+            - title
+            - file_name
+            - page_count
+        claims:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              text:
+                type: string
+              claim_type:
+                type: string
+              sufficiency:
+                type: string
+            required:
+            - id
+            - text
+            - claim_type
+            - sufficiency
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              session_id: *id004
+              claim_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              title:
+                type: string
+              description:
+                type: string
+              type:
+                type: string
+              severity:
+                type: string
+              status:
+                type: string
+              assignee_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              due_at:
+                type:
+                - string
+                - 'null'
+                format: date-time
+              evidence_count:
+                type: integer
+                minimum: 0
+              resolution_criteria:
+                type: string
+              resolution_summary:
+                type:
+                - string
+                - 'null'
+            required:
+            - id
+            - session_id
+            - claim_id
+            - title
+            - description
+            - type
+            - severity
+            - status
+            - assignee_id
+            - due_at
+            - evidence_count
+            - resolution_criteria
+            - resolution_summary
+        evidence:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              issue_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              claim_id: *id004
+              paper_id: *id004
+              relation:
+                type: string
+              quote:
+                type: string
+              page_number:
+                type: integer
+                minimum: 1
+              bbox:
+                anyOf:
+                - $ref: '#/components/schemas/BoundingBox'
+                - type: 'null'
+              anchor_status:
+                type: string
+              verified:
+                type: boolean
+              extraction_version:
+                type: integer
+                minimum: 0
+            required:
+            - id
+            - issue_id
+            - claim_id
+            - paper_id
+            - relation
+            - quote
+            - page_number
+            - bbox
+            - anchor_status
+            - verified
+            - extraction_version
+        transitions:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              issue_id: *id004
+              from_status:
+                type:
+                - string
+                - 'null'
+              to_status:
+                type: string
+              actor_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              note:
+                type:
+                - string
+                - 'null'
+              created_at:
+                type: string
+                format: date-time
+            required:
+            - id
+            - issue_id
+            - from_status
+            - to_status
+            - actor_id
+            - note
+            - created_at
+        statistics:
+          type: object
+          properties:
+            papers:
+              type: integer
+              minimum: 0
+            claims:
+              type: integer
+              minimum: 0
+            issues:
+              type: integer
+              minimum: 0
+            evidence:
+              type: integer
+              minimum: 0
+            resolved:
+              type: integer
+              minimum: 0
+            blockers:
+              type: integer
+              minimum: 0
+            valid_anchors:
+              type: integer
+              minimum: 0
+            unresolved:
+              type: integer
+              minimum: 0
+          required:
+          - papers
+          - claims
+          - issues
+          - evidence
+          - resolved
+          - blockers
+          - valid_anchors
+          - unresolved
+        unresolved_risks:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              title:
+                type: string
+              severity:
+                type: string
+              status:
+                type: string
+              description:
+                type: string
+            required:
+            - id
+            - title
+            - severity
+            - status
+            - description
+      required:
+      - generated_at
+      - project
+      - session
+      - papers
+      - claims
+      - issues
+      - evidence
+      - transitions
+      - statistics
+      - unresolved_risks
+    EvidenceGraph:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              type:
+                type: string
+                enum:
+                - claim
+                - evidence
+                - paper
+              label:
+                type: string
+              data:
+                type: object
+                additionalProperties: true
+            required:
+            - id
+            - type
+            - label
+            - data
+        edges:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              source: *id004
+              target: *id004
+              type:
+                type: string
+                enum:
+                - supports
+                - contradicts
+                - qualifies
+                - context
+                - anchored_in
+            required:
+            - id
+            - source
+            - target
+            - type
+      required:
+      - nodes
+      - edges
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+      required:
+      - status
+    ReadinessStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ready
+          - not_ready
+        checks:
+          type: object
+          properties:
+            database:
+              type: boolean
+            storage:
+              type: boolean
+          required:
+          - database
+          - storage
+      required:
+      - status
+      - checks
+    DemoResetOut:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - reset
+        generation:
+          type: integer
+          minimum: 0
+      required:
+      - status
+      - generation

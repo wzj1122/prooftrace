@@ -1,0 +1,886 @@
+{
+  "meta": {
+    "dataset": "ProofTrace synthetic demo dataset",
+    "version": "1.0.0",
+    "created_at": "2026-11-30",
+    "synthetic": true,
+    "notice": "所有论文、作者、机构、数据和原文摘录均为合成演示内容，不对应真实研究，不应作为学术证据引用。",
+    "locale": "zh-CN",
+    "default_project_id": "project_demo"
+  },
+  "users": [
+    {
+      "id": "user_lin",
+      "name": "林岚",
+      "initials": "林",
+      "role": "owner",
+      "color": "#355CFF",
+      "online": true
+    },
+    {
+      "id": "user_zhou",
+      "name": "周予",
+      "initials": "周",
+      "role": "editor",
+      "color": "#16865C",
+      "online": true
+    },
+    {
+      "id": "user_chen",
+      "name": "陈老师",
+      "initials": "陈",
+      "role": "viewer",
+      "color": "#B7791F",
+      "online": false
+    }
+  ],
+  "project": {
+    "id": "project_demo",
+    "name": "数字工具对大学生学习效果的影响",
+    "research_question": "现有研究是否足以说明数字工具能够提升大学生的学习效果？",
+    "description": "一个用于演示证据冲突、团队审稿和报告交付的合成科研项目。",
+    "status": "active",
+    "created_by": "user_lin",
+    "created_at": "2026-11-25T09:00:00+08:00",
+    "updated_at": "2026-11-30T00:00:00+08:00",
+    "member_ids": ["user_lin", "user_zhou", "user_chen"]
+  },
+  "papers": [
+    {
+      "id": "paper_a",
+      "project_id": "project_demo",
+      "label": "论文 A",
+      "title": "Digital Note-Taking Tools and Undergraduate Learning Outcomes: A Cluster Randomized Trial",
+      "title_zh": "数字笔记工具与本科生学习成果：一项整群随机试验",
+      "authors": "Maya Chen, Daniel Ortiz, Lena Brooks",
+      "year": 2025,
+      "page_count": 18,
+      "doi": null,
+      "parse_status": "ready",
+      "synthetic": true,
+      "summary": "合成研究：8 周数字笔记工具干预后，实验组在延迟测验中的成绩提高。",
+      "sample": "合成样本：4 个班级，共 186 名本科生。",
+      "method": "合成方法：整群随机试验，前后测与延迟测验。",
+      "finding": "合成结论：实验组延迟测验成绩高于对照组。",
+      "limitation": "合成局限：样本量较小，仅覆盖一所高校。"
+    },
+    {
+      "id": "paper_b",
+      "project_id": "project_demo",
+      "label": "论文 B",
+      "title": "Learning Management System Usage and Academic Performance: A Quasi-Experimental Study",
+      "title_zh": "学习管理系统使用与学业表现：一项准实验研究",
+      "authors": "Noah Williams, Priya Nair",
+      "year": 2024,
+      "page_count": 16,
+      "doi": null,
+      "parse_status": "ready",
+      "synthetic": true,
+      "summary": "合成研究：学习管理系统使用频率与课程成绩之间未发现显著关联。",
+      "sample": "合成样本：2 个年级，共 312 名学生。",
+      "method": "合成方法：准实验设计，控制先验成绩。",
+      "finding": "合成结论：未发现显著提升，但置信区间较宽。",
+      "limitation": "合成局限：使用频率不等于使用质量，统计功效有限。"
+    },
+    {
+      "id": "paper_c",
+      "project_id": "project_demo",
+      "label": "论文 C",
+      "title": "Self-Regulated Learning Moderates the Effect of Digital Study Tools",
+      "title_zh": "自我调节学习对数字学习工具效果的调节作用",
+      "authors": "Elena Petrova, Marcus Lee",
+      "year": 2026,
+      "page_count": 14,
+      "doi": null,
+      "parse_status": "ready",
+      "synthetic": true,
+      "summary": "合成研究：数字工具的效果依赖学生自我调节学习水平。",
+      "sample": "合成样本：3 个学期，共 428 名学生。",
+      "method": "合成方法：纵向研究，多层回归分析。",
+      "finding": "合成结论：高自我调节学习者获益更明显。",
+      "limitation": "合成局限：调节变量依赖自评量表。"
+    },
+    {
+      "id": "paper_d",
+      "project_id": "project_demo",
+      "label": "论文 D",
+      "title": "Measuring Learning with Digital Tools: A Comparison of Assessment Instruments",
+      "title_zh": "数字工具学习效果测量：不同评估工具的比较",
+      "authors": "Sofia Rossi, Adam Kim",
+      "year": 2025,
+      "page_count": 12,
+      "doi": null,
+      "parse_status": "ready",
+      "synthetic": true,
+      "summary": "合成研究：不同测量工具对学习效果的估计存在差异。",
+      "sample": "合成样本：5 项测验，共 760 名学生。",
+      "method": "合成方法：测量等值性与多组比较。",
+      "finding": "合成结论：延迟测验与课程成绩不能完全互换。",
+      "limitation": "合成局限：未覆盖所有学科。"
+    },
+    {
+      "id": "paper_e",
+      "project_id": "project_demo",
+      "label": "论文 E",
+      "title": "Digital Study Environments in Higher Education: A Synthetic Systematic Review",
+      "title_zh": "高等教育中的数字学习环境：一项合成系统综述",
+      "authors": "ProofTrace Demo Team",
+      "year": 2026,
+      "page_count": 22,
+      "doi": null,
+      "parse_status": "ready",
+      "synthetic": true,
+      "summary": "合成综述：数字工具可能通过反馈、组织和自我监控影响学习。",
+      "sample": "合成样本：用于演示的 5 篇论文集合。",
+      "method": "合成方法：结构化叙述综述。",
+      "finding": "合成结论：潜在机制包括反馈、组织与自我监控。",
+      "limitation": "合成局限：非真实系统综述，仅用于界面演示。"
+    }
+  ],
+  "matrix": {
+    "id": "matrix_demo",
+    "project_id": "project_demo",
+    "name": "数字工具学习效果文献矩阵",
+    "version": 4,
+    "rows": [
+      {"key": "research_question", "label": "研究问题"},
+      {"key": "sample", "label": "样本"},
+      {"key": "method", "label": "方法"},
+      {"key": "finding", "label": "主要结论"},
+      {"key": "limitation", "label": "局限性"}
+    ],
+    "columns": ["paper_a", "paper_b", "paper_c", "paper_d", "paper_e"],
+    "cells": [
+      {
+        "id": "cell_a_question",
+        "row_key": "research_question",
+        "paper_id": "paper_a",
+        "value": "数字笔记工具是否改善本科生的延迟学习成果？",
+        "evidence_ids": ["evidence_a_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_a_sample",
+        "row_key": "sample",
+        "paper_id": "paper_a",
+        "value": "4 个班级，186 名本科生。",
+        "evidence_ids": ["evidence_a_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_a_method",
+        "row_key": "method",
+        "paper_id": "paper_a",
+        "value": "整群随机试验，前后测与延迟测验。",
+        "evidence_ids": ["evidence_a_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_a_finding",
+        "row_key": "finding",
+        "paper_id": "paper_a",
+        "value": "实验组延迟测验成绩更高。",
+        "evidence_ids": ["evidence_a_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_a_limitation",
+        "row_key": "limitation",
+        "paper_id": "paper_a",
+        "value": "样本较小，仅覆盖一所高校。",
+        "evidence_ids": ["evidence_a_3"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_b_question",
+        "row_key": "research_question",
+        "paper_id": "paper_b",
+        "value": "学习管理系统使用频率是否与学业表现相关？",
+        "evidence_ids": ["evidence_b_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_b_sample",
+        "row_key": "sample",
+        "paper_id": "paper_b",
+        "value": "2 个年级，312 名学生。",
+        "evidence_ids": ["evidence_b_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_b_method",
+        "row_key": "method",
+        "paper_id": "paper_b",
+        "value": "准实验设计，控制先验成绩。",
+        "evidence_ids": ["evidence_b_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_b_finding",
+        "row_key": "finding",
+        "paper_id": "paper_b",
+        "value": "未发现显著提升，置信区间较宽。",
+        "evidence_ids": ["evidence_b_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_b_limitation",
+        "row_key": "limitation",
+        "paper_id": "paper_b",
+        "value": "使用频率不等于使用质量，统计功效有限。",
+        "evidence_ids": ["evidence_b_3"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_c_question",
+        "row_key": "research_question",
+        "paper_id": "paper_c",
+        "value": "自我调节学习是否影响数字工具的效果？",
+        "evidence_ids": ["evidence_c_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_c_sample",
+        "row_key": "sample",
+        "paper_id": "paper_c",
+        "value": "3 个学期，428 名学生。",
+        "evidence_ids": ["evidence_c_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_c_method",
+        "row_key": "method",
+        "paper_id": "paper_c",
+        "value": "纵向研究，多层回归分析。",
+        "evidence_ids": ["evidence_c_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_c_finding",
+        "row_key": "finding",
+        "paper_id": "paper_c",
+        "value": "高自我调节学习者获益更明显。",
+        "evidence_ids": ["evidence_c_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_c_limitation",
+        "row_key": "limitation",
+        "paper_id": "paper_c",
+        "value": "调节变量依赖自评量表。",
+        "evidence_ids": ["evidence_c_3"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_d_question",
+        "row_key": "research_question",
+        "paper_id": "paper_d",
+        "value": "不同测量工具是否影响学习效果估计？",
+        "evidence_ids": ["evidence_d_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_d_sample",
+        "row_key": "sample",
+        "paper_id": "paper_d",
+        "value": "5 项测验，760 名学生。",
+        "evidence_ids": ["evidence_d_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_d_method",
+        "row_key": "method",
+        "paper_id": "paper_d",
+        "value": "测量等值性与多组比较。",
+        "evidence_ids": ["evidence_d_2"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_d_finding",
+        "row_key": "finding",
+        "paper_id": "paper_d",
+        "value": "延迟测验与课程成绩不能完全互换。",
+        "evidence_ids": ["evidence_d_1"],
+        "status": "verified"
+      },
+      {
+        "id": "cell_d_limitation",
+        "row_key": "limitation",
+        "paper_id": "paper_d",
+        "value": "未覆盖所有学科。",
+        "evidence_ids": ["evidence_d_3"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_e_question",
+        "row_key": "research_question",
+        "paper_id": "paper_e",
+        "value": "数字学习环境通过哪些机制影响学习？",
+        "evidence_ids": ["evidence_e_1"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_e_sample",
+        "row_key": "sample",
+        "paper_id": "paper_e",
+        "value": "5 篇合成演示论文。",
+        "evidence_ids": [],
+        "status": "empty"
+      },
+      {
+        "id": "cell_e_method",
+        "row_key": "method",
+        "paper_id": "paper_e",
+        "value": "结构化叙述综述。",
+        "evidence_ids": ["evidence_e_1"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_e_finding",
+        "row_key": "finding",
+        "paper_id": "paper_e",
+        "value": "潜在机制包括反馈、组织与自我监控。",
+        "evidence_ids": ["evidence_e_1"],
+        "status": "draft"
+      },
+      {
+        "id": "cell_e_limitation",
+        "row_key": "limitation",
+        "paper_id": "paper_e",
+        "value": "非真实系统综述，仅用于界面演示。",
+        "evidence_ids": [],
+        "status": "draft"
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "claim_main",
+      "project_id": "project_demo",
+      "text": "已有充分证据表明，数字工具能够稳定提升大学生的学习效果。",
+      "claim_type": "review_claim",
+      "sufficiency": "conflicting",
+      "source_location": {
+        "document_name": "综述初稿",
+        "page_number": 2,
+        "section": "讨论"
+      },
+      "evidence_ids": [
+        "evidence_a_1",
+        "evidence_b_1",
+        "evidence_c_1",
+        "evidence_d_1",
+        "evidence_e_1"
+      ]
+    },
+    {
+      "id": "claim_conditional",
+      "project_id": "project_demo",
+      "text": "数字工具的效果可能依赖学生的自我调节学习水平。",
+      "claim_type": "review_claim",
+      "sufficiency": "partial",
+      "source_location": {
+        "document_name": "综述初稿",
+        "page_number": 3,
+        "section": "调节因素"
+      },
+      "evidence_ids": ["evidence_c_1", "evidence_c_3", "evidence_e_1"]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence_a_1",
+      "paper_id": "paper_a",
+      "claim_id": "claim_main",
+      "relation": "supports",
+      "quote": "合成摘录：8 周干预后，实验组在延迟测验中的成绩高于对照组。",
+      "page_number": 5,
+      "bbox": {"x": 72, "y": 420, "width": 430, "height": 58},
+      "text_block_id": "block_a_p5_1",
+      "extraction_version": 1,
+      "method_note": "整群随机试验，样本量较小。",
+      "confidence": "medium",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_a_2",
+      "paper_id": "paper_a",
+      "claim_id": "claim_main",
+      "relation": "context",
+      "quote": "合成摘录：研究纳入 4 个班级，共 186 名本科生。",
+      "page_number": 4,
+      "bbox": {"x": 72, "y": 250, "width": 430, "height": 42},
+      "text_block_id": "block_a_p4_1",
+      "extraction_version": 1,
+      "method_note": "样本仅来自一所高校。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_a_3",
+      "paper_id": "paper_a",
+      "claim_id": "claim_main",
+      "relation": "qualifies",
+      "quote": "合成摘录：本研究未评估长期效果，且样本量有限。",
+      "page_number": 8,
+      "bbox": {"x": 72, "y": 510, "width": 430, "height": 48},
+      "text_block_id": "block_a_p8_1",
+      "extraction_version": 1,
+      "method_note": "结论应限定在短期和特定样本。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_zhou"
+    },
+    {
+      "id": "evidence_b_1",
+      "paper_id": "paper_b",
+      "claim_id": "claim_main",
+      "relation": "contradicts",
+      "quote": "合成摘录：控制先验成绩后，学习管理系统使用频率与课程成绩无显著关联。",
+      "page_number": 7,
+      "bbox": {"x": 72, "y": 360, "width": 430, "height": 64},
+      "text_block_id": "block_b_p7_1",
+      "extraction_version": 1,
+      "method_note": "准实验设计，置信区间较宽。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_b_2",
+      "paper_id": "paper_b",
+      "claim_id": "claim_main",
+      "relation": "context",
+      "quote": "合成摘录：研究覆盖两个年级，共 312 名学生。",
+      "page_number": 4,
+      "bbox": {"x": 72, "y": 230, "width": 430, "height": 40},
+      "text_block_id": "block_b_p4_1",
+      "extraction_version": 1,
+      "method_note": "使用频率是主要暴露变量。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_b_3",
+      "paper_id": "paper_b",
+      "claim_id": "claim_main",
+      "relation": "qualifies",
+      "quote": "合成摘录：本研究统计功效有限，不能排除中等程度效果。",
+      "page_number": 9,
+      "bbox": {"x": 72, "y": 470, "width": 430, "height": 48},
+      "text_block_id": "block_b_p9_1",
+      "extraction_version": 1,
+      "method_note": "无显著结果不等于证明无效。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_zhou"
+    },
+    {
+      "id": "evidence_c_1",
+      "paper_id": "paper_c",
+      "claim_id": "claim_main",
+      "relation": "qualifies",
+      "quote": "合成摘录：数字工具的效果在自我调节学习水平较高的学生中更明显。",
+      "page_number": 6,
+      "bbox": {"x": 72, "y": 390, "width": 430, "height": 56},
+      "text_block_id": "block_c_p6_1",
+      "extraction_version": 1,
+      "method_note": "效果存在个体差异。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_c_2",
+      "paper_id": "paper_c",
+      "claim_id": "claim_conditional",
+      "relation": "context",
+      "quote": "合成摘录：研究跟踪三个学期，共 428 名学生。",
+      "page_number": 4,
+      "bbox": {"x": 72, "y": 260, "width": 430, "height": 42},
+      "text_block_id": "block_c_p4_1",
+      "extraction_version": 1,
+      "method_note": "纵向设计。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_c_3",
+      "paper_id": "paper_c",
+      "claim_id": "claim_conditional",
+      "relation": "qualifies",
+      "quote": "合成摘录：自我调节学习通过自评量表测量，可能存在测量偏差。",
+      "page_number": 9,
+      "bbox": {"x": 72, "y": 500, "width": 430, "height": 50},
+      "text_block_id": "block_c_p9_1",
+      "extraction_version": 1,
+      "method_note": "调节变量测量需要谨慎解释。",
+      "confidence": "medium",
+      "verified": true,
+      "verified_by": "user_zhou"
+    },
+    {
+      "id": "evidence_d_1",
+      "paper_id": "paper_d",
+      "claim_id": "claim_main",
+      "relation": "qualifies",
+      "quote": "合成摘录：延迟测验与课程成绩不能完全互换，不同工具估计的效果存在差异。",
+      "page_number": 4,
+      "bbox": {"x": 72, "y": 330, "width": 430, "height": 62},
+      "text_block_id": "block_d_p4_1",
+      "extraction_version": 1,
+      "method_note": "测量工具不同可能造成结论差异。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_d_2",
+      "paper_id": "paper_d",
+      "claim_id": "claim_main",
+      "relation": "context",
+      "quote": "合成摘录：研究比较了五项测验，共 760 名学生。",
+      "page_number": 3,
+      "bbox": {"x": 72, "y": 220, "width": 430, "height": 40},
+      "text_block_id": "block_d_p3_1",
+      "extraction_version": 1,
+      "method_note": "测量比较研究。",
+      "confidence": "high",
+      "verified": true,
+      "verified_by": "user_lin"
+    },
+    {
+      "id": "evidence_d_3",
+      "paper_id": "paper_d",
+      "claim_id": "claim_main",
+      "relation": "qualifies",
+      "quote": "合成摘录：研究未覆盖所有学科，因此结论仍需在具体学科中验证。",
+      "page_number": 8,
+      "bbox": {"x": 72, "y": 480, "width": 430, "height": 48},
+      "text_block_id": "block_d_p8_1",
+      "extraction_version": 1,
+      "method_note": "学科适用范围有限。",
+      "confidence": "medium",
+      "verified": false,
+      "verified_by": null
+    },
+    {
+      "id": "evidence_e_1",
+      "paper_id": "paper_e",
+      "claim_id": "claim_main",
+      "relation": "context",
+      "quote": "合成摘录：数字工具可能通过反馈、组织和自我监控影响学习。",
+      "page_number": 5,
+      "bbox": {"x": 72, "y": 350, "width": 430, "height": 54},
+      "text_block_id": "block_e_p5_1",
+      "extraction_version": 1,
+      "method_note": "机制性背景，不直接证明效果。",
+      "confidence": "medium",
+      "verified": false,
+      "verified_by": null
+    }
+  ],
+  "review_session": {
+    "id": "review_demo",
+    "project_id": "project_demo",
+    "mode": "cross_paper",
+    "title": "数字工具学习效果：跨文献证据审稿",
+    "paper_ids": ["paper_a", "paper_b", "paper_c", "paper_d", "paper_e"],
+    "status": "active",
+    "started_at": "2026-11-29T20:00:00+08:00",
+    "completed_at": null,
+    "active_issue_id": "issue_1"
+  },
+  "issues": [
+    {
+      "id": "issue_1",
+      "session_id": "review_demo",
+      "project_id": "project_demo",
+      "title": "综述结论强度超过当前证据",
+      "description": "综述写道数字工具能够稳定提升学习效果，但论文 B 未发现显著关联，论文 C 表明效果依赖学生特征，论文 D 指出测量工具会影响结论。",
+      "issue_type": "overstated_claim",
+      "severity": "blocker",
+      "status": "assigned",
+      "assignee_id": "user_zhou",
+      "created_by": "user_lin",
+      "source": "ai",
+      "anchor": {
+        "claim_id": "claim_main",
+        "matrix_cell_id": null,
+        "paper_id": "paper_a",
+        "page_number": 5,
+        "quote": "已有充分证据表明，数字工具能够稳定提升大学生的学习效果。"
+      },
+      "evidence_ids": ["evidence_a_1", "evidence_b_1", "evidence_c_1", "evidence_d_1"],
+      "suggested_action": "补充样本、方法和异质性说明，并降低结论强度。",
+      "resolution_criteria": "综述明确说明证据冲突，并引用至少两篇论文的限定条件。",
+      "due_at": "2026-11-30T18:00:00+08:00",
+      "resolved_at": null,
+      "resolution_summary": null,
+      "version": 3,
+      "created_at": "2026-11-29T20:12:00+08:00",
+      "updated_at": "2026-11-29T23:40:00+08:00"
+    },
+    {
+      "id": "issue_2",
+      "session_id": "review_demo",
+      "project_id": "project_demo",
+      "title": "补充论文 B 的统计功效说明",
+      "description": "论文 B 未发现显著效果，但置信区间较宽，应在综述中避免写成“证明无效”。",
+      "issue_type": "insufficient_evidence",
+      "severity": "major",
+      "status": "resolved",
+      "assignee_id": "user_lin",
+      "created_by": "user_lin",
+      "source": "ai",
+      "anchor": {
+        "claim_id": "claim_main",
+        "matrix_cell_id": "cell_b_finding",
+        "paper_id": "paper_b",
+        "page_number": 7,
+        "quote": "控制先验成绩后，学习管理系统使用频率与课程成绩无显著关联。"
+      },
+      "evidence_ids": ["evidence_b_1", "evidence_b_3"],
+      "suggested_action": "在综述中补充“统计功效有限”的限定。",
+      "resolution_criteria": "综述避免将无显著结果解释为无效，并引用论文 B 的局限。",
+      "due_at": "2026-11-30T12:00:00+08:00",
+      "resolved_at": "2026-11-29T23:10:00+08:00",
+      "resolution_summary": "已在综述中补充统计功效限定，并引用论文 B 第 9 页。",
+      "version": 5,
+      "created_at": "2026-11-29T20:18:00+08:00",
+      "updated_at": "2026-11-29T23:10:00+08:00"
+    },
+    {
+      "id": "issue_3",
+      "session_id": "review_demo",
+      "project_id": "project_demo",
+      "title": "核对论文 D 的测量工具差异",
+      "description": "需要确认综述是否说明延迟测验与课程成绩不能完全互换。",
+      "issue_type": "method_mismatch",
+      "severity": "major",
+      "status": "open",
+      "assignee_id": null,
+      "created_by": "user_zhou",
+      "source": "human",
+      "anchor": {
+        "claim_id": "claim_main",
+        "matrix_cell_id": "cell_d_finding",
+        "paper_id": "paper_d",
+        "page_number": 4,
+        "quote": "延迟测验与课程成绩不能完全互换。"
+      },
+      "evidence_ids": ["evidence_d_1"],
+      "suggested_action": "在方法部分补充测量工具差异，并指派负责人。",
+      "resolution_criteria": "综述明确说明测量工具差异，并关联论文 D 第 4 页。",
+      "due_at": "2026-12-01T12:00:00+08:00",
+      "resolved_at": null,
+      "resolution_summary": null,
+      "version": 1,
+      "created_at": "2026-11-29T22:05:00+08:00",
+      "updated_at": "2026-11-29T22:05:00+08:00"
+    },
+    {
+      "id": "issue_4",
+      "session_id": "review_demo",
+      "project_id": "project_demo",
+      "title": "统一论文标题中的大小写",
+      "description": "论文清单中有一处英文标题大小写不统一。",
+      "issue_type": "other",
+      "severity": "minor",
+      "status": "resolved",
+      "assignee_id": "user_zhou",
+      "created_by": "user_lin",
+      "source": "human",
+      "anchor": {
+        "claim_id": null,
+        "matrix_cell_id": null,
+        "paper_id": "paper_c",
+        "page_number": 1,
+        "quote": "Self-Regulated Learning Moderates the Effect of Digital Study Tools"
+      },
+      "evidence_ids": [],
+      "suggested_action": "按论文原始标题统一大小写。",
+      "resolution_criteria": "论文清单与原文标题一致。",
+      "due_at": null,
+      "resolved_at": "2026-11-29T21:30:00+08:00",
+      "resolution_summary": "已按原文标题更新。",
+      "version": 3,
+      "created_at": "2026-11-29T20:40:00+08:00",
+      "updated_at": "2026-11-29T21:30:00+08:00"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_1",
+      "issue_id": "issue_1",
+      "project_id": "project_demo",
+      "title": "修改综述结论并补充异质性说明",
+      "assignee_id": "user_zhou",
+      "status": "in_progress",
+      "priority": "urgent",
+      "due_at": "2026-11-30T18:00:00+08:00",
+      "completed_at": null
+    },
+    {
+      "id": "task_2",
+      "issue_id": "issue_2",
+      "project_id": "project_demo",
+      "title": "补充论文 B 统计功效限定",
+      "assignee_id": "user_lin",
+      "status": "done",
+      "priority": "high",
+      "due_at": "2026-11-30T12:00:00+08:00",
+      "completed_at": "2026-11-29T23:10:00+08:00"
+    },
+    {
+      "id": "task_3",
+      "issue_id": "issue_3",
+      "project_id": "project_demo",
+      "title": "核对测量工具差异",
+      "assignee_id": null,
+      "status": "todo",
+      "priority": "high",
+      "due_at": "2026-12-01T12:00:00+08:00",
+      "completed_at": null
+    },
+    {
+      "id": "task_4",
+      "issue_id": "issue_4",
+      "project_id": "project_demo",
+      "title": "统一论文标题大小写",
+      "assignee_id": "user_zhou",
+      "status": "done",
+      "priority": "low",
+      "due_at": null,
+      "completed_at": "2026-11-29T21:30:00+08:00"
+    }
+  ],
+  "comments": [
+    {
+      "id": "comment_1",
+      "issue_id": "issue_1",
+      "author_id": "user_lin",
+      "body": "这里的问题不是论文 A 一定错误，而是综述把条件性证据写成了稳定结论。",
+      "anchor": {
+        "paper_id": "paper_a",
+        "page_number": 5,
+        "quote": "实验组延迟测验成绩高于对照组。"
+      },
+      "created_at": "2026-11-29T23:20:00+08:00"
+    },
+    {
+      "id": "comment_2",
+      "issue_id": "issue_1",
+      "author_id": "user_zhou",
+      "body": "我会补充论文 C 的调节效应和论文 D 的测量差异，然后提交复核。",
+      "anchor": {
+        "paper_id": "paper_c",
+        "page_number": 6,
+        "quote": "数字工具的效果在自我调节学习水平较高的学生中更明显。"
+      },
+      "created_at": "2026-11-29T23:36:00+08:00"
+    },
+    {
+      "id": "comment_3",
+      "issue_id": "issue_2",
+      "author_id": "user_lin",
+      "body": "已把“无效”改为“未发现显著效果，且统计功效有限”。",
+      "anchor": {
+        "paper_id": "paper_b",
+        "page_number": 9,
+        "quote": "本研究统计功效有限，不能排除中等程度效果。"
+      },
+      "created_at": "2026-11-29T23:08:00+08:00"
+    }
+  ],
+  "activity": [
+    {
+      "id": "activity_1",
+      "project_id": "project_demo",
+      "actor_id": "user_zhou",
+      "action": "issue.status_changed",
+      "target_type": "issue",
+      "target_id": "issue_1",
+      "from": "open",
+      "to": "assigned",
+      "created_at": "2026-11-29T23:40:00+08:00"
+    },
+    {
+      "id": "activity_2",
+      "project_id": "project_demo",
+      "actor_id": "user_lin",
+      "action": "issue.resolved",
+      "target_type": "issue",
+      "target_id": "issue_2",
+      "created_at": "2026-11-29T23:10:00+08:00"
+    },
+    {
+      "id": "activity_3",
+      "project_id": "project_demo",
+      "actor_id": "user_zhou",
+      "action": "evidence.added",
+      "target_type": "issue",
+      "target_id": "issue_1",
+      "evidence_id": "evidence_c_1",
+      "created_at": "2026-11-29T23:32:00+08:00"
+    }
+  ],
+  "report_stats": {
+    "total_issues": 4,
+    "resolved_issues": 2,
+    "open_issues": 2,
+    "blocker_issues": 1,
+    "pending_recheck_issues": 0,
+    "evidence_anchor_rate": 0.75,
+    "papers_reviewed": 5,
+    "generated_at": "2026-11-30T00:00:00+08:00"
+  },
+  "demo_flow": {
+    "initial_route": "/workspace/project_demo",
+    "selected_cell_id": "cell_a_finding",
+    "selected_claim_id": "claim_main",
+    "active_issue_id": "issue_1",
+    "steps": [
+      {
+        "step": 1,
+        "route": "/workspace/project_demo",
+        "action": "选择冲突单元格并打开证据图谱",
+        "highlight": ["claim_main", "evidence_b_1", "evidence_c_1"]
+      },
+      {
+        "step": 2,
+        "route": "/workspace/project_demo",
+        "action": "点击 evidence_c_1，打开论文 C 第 6 页",
+        "highlight": ["evidence_c_1"]
+      },
+      {
+        "step": 3,
+        "route": "/workspace/project_demo/review/review_demo",
+        "action": "打开 issue_1，查看问题详情和评论",
+        "highlight": ["issue_1", "comment_1", "comment_2"]
+      },
+      {
+        "step": 4,
+        "route": "/workspace/project_demo/review/review_demo",
+        "action": "模拟成员 B 补充证据并提交复核",
+        "highlight": ["evidence_c_1", "evidence_d_1"]
+      },
+      {
+        "step": 5,
+        "route": "/workspace/project_demo/review/review_demo",
+        "action": "成员 A 复核并关闭 issue_1",
+        "highlight": ["issue_1"]
+      },
+      {
+        "step": 6,
+        "route": "/workspace/project_demo/delivery",
+        "action": "查看更新后的统计并导出报告",
+        "highlight": ["report_stats", "task_1"]
+      }
+    ]
+  }
+}

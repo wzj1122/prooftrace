@@ -1,0 +1,86 @@
+{
+  "skill": "prd",
+  "generated_at": "2026-11-30T00:01:54+08:00",
+  "project_name": "ProofTrace",
+  "direction": "团队科研证据审稿工作台",
+  "prd_file": "spark-output/prd/prooftrace.md",
+  "sections_summary": {
+    "summary": "以证据图谱为底座、文献矩阵与审稿为双主线，帮助团队完成证据定位、问题分配、实时协作、复核关闭与报告导出。",
+    "primary_persona": "林岚：需要带领 2—5 人团队完成综述和投稿前自查的科研小组负责人",
+    "product_goal": "让科研团队在 30 分钟内把 3—5 篇论文转化为带回原文证据的矩阵，并完成至少一个审稿问题闭环。",
+    "success_metrics": [
+      {
+        "metric": "有效闭环审稿问题数",
+        "target": "每场审稿平均不少于 3 个",
+        "timeframe": "首次试用后 7 天"
+      },
+      {
+        "metric": "证据锚定率",
+        "target": "不低于 90%",
+        "timeframe": "单次任务"
+      },
+      {
+        "metric": "主流程完成率",
+        "target": "不低于 70%",
+        "timeframe": "单次任务"
+      },
+      {
+        "metric": "证据定位准确率",
+        "target": "不低于 95%",
+        "timeframe": "每周"
+      }
+    ],
+    "feature_count": 8,
+    "in_scope_features": [
+      "论文导入与解析",
+      "文献矩阵",
+      "局部证据图谱",
+      "结构化审稿问题",
+      "单篇与跨文献审稿",
+      "实时共同审稿",
+      "审稿任务看板",
+      "可审计报告导出"
+    ],
+    "out_of_scope_features": [
+      "自动撰写完整论文",
+      "论文录用预测",
+      "运行任意实验代码",
+      "公开科研社区",
+      "完整组织权限系统",
+      "多人富文本协同",
+      "移动端原生应用",
+      "外部项目管理集成"
+    ],
+    "critical_assumption": "用户看到证据问题后，愿意创建、分配并处理该问题，而不仅仅查看 AI 总结。",
+    "mvp_stories": [
+      "S1 导入论文并得到可定位内容",
+      "S2 生成并维护文献矩阵",
+      "S3 用证据图谱连接主张、证据与来源",
+      "S4 把证据不足或冲突转成结构化审稿问题",
+      "S5 执行单篇与跨文献审稿",
+      "S6 实时共同审稿",
+      "S7 通过任务看板完成审稿闭环",
+      "S8 导出可审计的审稿报告"
+    ]
+  },
+  "source_skills": {
+    "brief": false,
+    "stories": false,
+    "sitemap": false,
+    "flow_web": false,
+    "flow_mobile": false,
+    "frame": false,
+    "scope": false,
+    "check": false
+  },
+  "additional_sources": {
+    "conversation_context": true,
+    "competitor_analysis": "artifacts/tianchi_forum/competitor_analysis.json",
+    "competitor_details": "artifacts/tianchi_forum/competitor_details.json"
+  },
+  "thin_sections": [
+    "background_user_research",
+    "visual_design_assets",
+    "metric_baselines"
+  ]
+}
