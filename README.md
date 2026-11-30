@@ -1,6 +1,6 @@
 # ProofTrace
 
-> 本仓库是 2026 Qoder 比赛（StudyHack 赛道）参赛作品 ProofTrace 的源码存档，公开供赛事评审查看。未经作者书面许可，不得复制、分发或将代码用于其他用途（见 [LICENSE](LICENSE)）。演示数据全部为合成内容。
+> 本仓库为参赛作品源码存档，公开供赛事评审查看；源码可见的专有软件（Source-available），版权与授权条款见文末 [版权与授权](#版权与授权)。演示数据全部为合成内容。
 
 ProofTrace 是一款面向科研学习小组与青年研究团队的证据审稿工作台。它把多篇论文、综述主张、原文证据、文献矩阵、审稿问题和任务看板连接成一条可追踪、可协作、可交付的工作流：发现问题、回到原文、补充证据、复核关闭，最后导出带处理记录的审稿报告。
 
@@ -174,3 +174,15 @@ CI 工作流位于 `.github/workflows/prooftrace-ci.yml`，覆盖 PostgreSQL 集
 - [架构图（Mermaid）](docs/prooftrace/architecture.mmd) · [架构图（SVG）](docs/prooftrace/architecture.svg)
 - [截图与录屏说明](docs/prooftrace/screenshots-and-recording.md)
 - [常见问题](docs/prooftrace/faq.md)
+
+## 版权与授权
+
+本项目是作者的原创作品，著作权归作者所有（© 2026 皮老板 [GitHub @wzj1122](https://github.com/wzj1122) 与 Starweaver [GitHub @xjzmStar](https://github.com/xjzmStar)，保留所有权利）。
+
+| | |
+| --- | --- |
+| ✅ 允许（无需另行许可） | 个人学习、研究与自用（下载、安装、运行，非商业目的）；赛事评委为评审目的查看、运行本作品；在未修改的前提下原样分享官方发布页或仓库链接 |
+| ⚠️ 需事先取得作者书面许可 | 修改源代码 · 二次开发 · 创作衍生作品 · 复制再分发/公开发布 · 任何商业用途（含收费服务、SaaS 托管） · 移除或篡改版权与署名 |
+| 📧 授权申请 | 18293592881@163.com（请说明使用主体、用途与范围，作者保留决定是否授权及授权条件的权利） |
+
+本作品为源码可见的专有软件（Source-available，非开源软件）：源码公开仅供学习、评估与赛事评审，不代表可以自由使用、修改或再分发。完整条款见 [LICENSE](LICENSE)。

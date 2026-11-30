@@ -1,26 +1,43 @@
-Copyright (c) 2026 皮老板 (GitHub @wzj1122) and Starweaver (GitHub @xjzmStar)
+版权与授权 / Copyright & License
 
-All rights reserved.
+Copyright (c) 2026 皮老板 (GitHub @wzj1122) 与 Starweaver (GitHub @xjzmStar)
+保留所有权利 / All rights reserved.
 
-This repository is the source archive of the ProofTrace competition entry
-(StudyHack track, 2026 Qoder competition). It is published for review and
-evaluation purposes only.
+本项目 ProofTrace 是作者的原创作品，著作权归作者所有。本作品为源码可见的专有
+软件（Source-available，非开源软件）：源码公开仅供学习、评估与赛事评审，不代
+表可以自由使用、修改或再分发。
 
-No permission is granted to copy, modify, redistribute, sublicense, or use
-this code, in whole or in part, for any purpose without prior written
-permission from the copyright holders. Viewing the repository through GitHub
-for judging purposes is permitted.
+✅ 允许（无需另行许可）
+- 个人学习、研究与自用：下载、安装、运行，须为非商业目的；
+- 赛事评委为评审目的查看、运行本作品；
+- 在未修改的前提下原样分享官方发布页或仓库链接。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+⚠️ 需事先取得作者书面许可
+- 修改源代码；
+- 二次开发、创作衍生作品；
+- 复制、再分发或公开发布（含镜像、打包分发）；
+- 任何商业用途（含收费服务、SaaS 托管）；
+- 移除或篡改版权声明与署名。
+
+📧 授权申请
+18293592881@163.com（请说明使用主体、用途与范围；作者保留决定是否授权及授
+权条件的权利。）
+
+免责声明
+本软件按「现状」提供，不附带任何明示或默示担保，包括但不限于适销性、特定用
+途适用性与非侵权担保。因使用本软件产生的任何直接或间接损失，作者不承担责任。
+演示数据全部为合成内容，不对应真实研究。
 
 ---
 
-本仓库为 ProofTrace 参赛作品（2026 Qoder 比赛 · StudyHack 赛道）的源码存档，
-公开供赛事评审查看与评估。
+Copyright (c) 2026 Zhenjie Wang (GitHub @wzj1122, 皮老板) and Starweaver (GitHub @xjzmStar). All rights reserved.
 
-未经著作权人事先书面许可，不得复制、修改、再分发、转授权，或将本代码用于
-任何其他用途。仅允许评委通过 GitHub 查看本仓库以完成评审。
+ProofTrace is an original work of its authors. This is source-available proprietary software, not open-source software: the public repository is provided for learning, evaluation and competition judging only, and does not grant the right to use, modify or redistribute the code freely.
 
-演示数据全部为合成内容，不对应真实研究。
+Permitted without further permission: personal, non-commercial study, research and self-use (download, install, run); viewing and running the work by competition judges for evaluation; sharing the official published links unmodified.
+
+Requires prior written permission: modifying the source code; derivative development; creating derivative works; copying, redistributing or publishing the code (including mirrors or packaged distribution); any commercial use (including paid services or SaaS hosting); removing or altering copyright notices and attribution.
+
+Permission requests: 18293592881@163.com (describe the requesting entity, purpose and scope; the authors reserve the right to decide whether and on what terms to grant permission).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE. All demo data is synthetic and does not correspond to real research.
