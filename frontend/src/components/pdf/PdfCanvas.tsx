@@ -66,7 +66,7 @@ function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, act
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
         const { blob } = await downloadBlob(`/papers/${paper.id}/content`, paper.file_name);
         if (cancelled) return;
-        const task = pdfjs.getDocument({ data: await blob.arrayBuffer() });
+        const task = pdfjs.getDocument({ data: await blob.arrayBuffer(), cMapUrl: "/pdfjs/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdfjs/standard_fonts/" });
         pdfRef.current = task;
         const next = await task.promise;
         if (cancelled) { await task.destroy(); return; }
