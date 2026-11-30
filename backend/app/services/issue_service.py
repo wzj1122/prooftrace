@@ -12,7 +12,7 @@ from app.models.types import utcnow
 TRANSITIONS = {
     "open": {"triage", "dismissed", "resolved"},
     "triage": {"assigned", "dismissed"},
-    "assigned": {"evidence_added", "dismissed"},
+    "assigned": {"evidence_added", "pending_recheck", "dismissed"},
     "evidence_added": {"pending_recheck", "assigned", "dismissed"},
     "pending_recheck": {"resolved", "evidence_added", "dismissed"},
     "resolved": {"assigned"},

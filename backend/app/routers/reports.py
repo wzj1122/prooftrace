@@ -18,10 +18,11 @@ from app.services.storage import LocalStorage
 
 router = APIRouter(tags=["Reports"])
 ALL_ROLES = (ProjectRole.owner, ProjectRole.editor, ProjectRole.reviewer, ProjectRole.viewer)
+WRITE_ROLES = (ProjectRole.owner, ProjectRole.editor, ProjectRole.reviewer)
 
 
 @router.post("/projects/{project_id}/reports", response_model=ReportOut, status_code=202)
-def create_report(project_id: UUID, payload: ReportCreate, idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"), current_user: User = Depends(get_current_user), membership=Depends(require_project_role(*ALL_ROLES)), db: Session = Depends(get_db)):
+def create_report(project_id: UUID, payload: ReportCreate, idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"), current_user: User = Depends(get_current_user), membership=Depends(require_project_role(*WRITE_ROLES)), db: Session = Depends(get_db)):
     if payload.session_id is not None:
         session = db.get(ReviewSession, payload.session_id)
         if session is None or session.project_id != project_id:

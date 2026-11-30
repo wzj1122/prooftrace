@@ -7,7 +7,7 @@ from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from app.dependencies import api_error
-from app.models import Claim, Evidence, IssueTransition, Paper, Project, Report, ReviewIssue, ReviewSession
+from app.models import Claim, Evidence, IssueTransition, Paper, Project, Report, ReviewIssue, ReviewSession, User
 from app.models.types import utcnow
 
 
@@ -58,13 +58,43 @@ def build_snapshot(report: Report, db: Session) -> dict:
         papers = [item for item in papers if item.id in paper_ids]
     transitions = db.query(IssueTransition).filter(IssueTransition.issue_id.in_(issue_ids)).order_by(IssueTransition.created_at, IssueTransition.id).all() if issue_ids else []
     unresolved = [item for item in issues if item.status not in {"resolved", "dismissed"}]
+    assignee_ids = {item.assignee_id for item in issues if item.assignee_id}
+    assignee_names = {item.id: item.name for item in (db.query(User).filter(User.id.in_(assignee_ids)).all() if assignee_ids else [])}
+
+    def linked_evidence_ids(issue: ReviewIssue) -> list[str]:
+        explicit = {str(value) for value in (issue.evidence_ids or [])}
+        return [
+            str(item.id) for item in evidence
+            if str(item.id) in explicit
+            or item.issue_id == issue.id
+            or (item.issue_id is None and issue.claim_id is not None and item.claim_id == issue.claim_id)
+        ]
+
+    evidence_by_issue = {item.id: linked_evidence_ids(item) for item in issues}
     return {
         "generated_at": utcnow().isoformat(),
         "project": {"id": str(project.id), "name": project.name, "research_question": project.research_question},
         "session": {"id": str(session.id), "title": session.title} if session else None,
         "papers": [{"id": str(item.id), "title": item.title, "file_name": item.file_name, "page_count": item.page_count} for item in papers],
         "claims": [{"id": str(item.id), "text": item.text, "claim_type": item.claim_type, "sufficiency": item.sufficiency} for item in claims],
-        "issues": [{"id": str(item.id), "session_id": str(item.session_id), "claim_id": str(item.claim_id) if item.claim_id else None, "title": item.title, "description": item.description, "type": item.issue_type, "severity": item.severity, "status": item.status, "assignee_id": str(item.assignee_id) if item.assignee_id else None, "due_at": item.due_at.isoformat() if item.due_at else None, "evidence_count": sum(str(item.id) in (issue.evidence_ids or []) for issue in issues), "resolution_criteria": item.resolution_criteria, "resolution_summary": item.resolution_summary} for item in issues],
+        "issues": [{
+            "id": str(item.id),
+            "session_id": str(item.session_id),
+            "claim_id": str(item.claim_id) if item.claim_id else None,
+            "title": item.title,
+            "description": item.description,
+            "type": item.issue_type,
+            "severity": item.severity,
+            "status": item.status,
+            "source": item.source,
+            "assignee_id": str(item.assignee_id) if item.assignee_id else None,
+            "assignee_name": assignee_names.get(item.assignee_id) if item.assignee_id else None,
+            "due_at": item.due_at.isoformat() if item.due_at else None,
+            "evidence_ids": evidence_by_issue[item.id],
+            "evidence_count": len(evidence_by_issue[item.id]),
+            "resolution_criteria": item.resolution_criteria,
+            "resolution_summary": item.resolution_summary,
+        } for item in issues],
         "evidence": [{"id": str(item.id), "issue_id": str(item.issue_id) if item.issue_id else None, "claim_id": str(item.claim_id), "paper_id": str(item.paper_id), "relation": item.relation, "quote": item.quote, "page_number": item.page_number, "bbox": item.bbox, "anchor_status": item.anchor_status, "needs_recheck": item.anchor_status == "needs_recheck", "stale": item.anchor_status == "stale", "version": item.version, "verified": item.verified, "extraction_version": item.extraction_version} for item in evidence],
         "transitions": [{"id": str(item.id), "issue_id": str(item.issue_id), "from_status": item.from_status, "to_status": item.to_status, "actor_id": str(item.actor_id) if item.actor_id else None, "note": item.note, "created_at": item.created_at.isoformat()} for item in transitions],
         "statistics": {

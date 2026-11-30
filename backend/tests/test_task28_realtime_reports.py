@@ -103,11 +103,14 @@ def test_scoped_report_history_preview_retry_safe_csv_markdown_cjk_pdf_graph_and
     downloaded = client.get(f"/v1/reports/{csv_report['id']}/file", headers=auth_headers)
     assert downloaded.status_code == 200 and downloaded.content.startswith(b"\xef\xbb\xbf")
     rows = list(csv.reader(io.StringIO(downloaded.content.decode("utf-8-sig"))))
-    assert rows[0][0] == "id" and len(rows[0]) >= 12
-    assert rows[1][1].startswith("'")
+    assert rows[0][0] == "title" and len(rows[0]) >= 12
+    assert "assignee_id" not in rows[0] and "claim_id" not in rows[0] and "session_id" not in rows[0]
+    assert rows[1][0].startswith("'") and "其他" in rows[1] and "阻塞" in rows[1]
     markdown_report = generate(client, auth_headers, project_id, "markdown", first_session, drain_jobs=drain_jobs)
     markdown = client.get(f"/v1/reports/{markdown_report['id']}/file", headers=auth_headers).content.decode()
     assert "<script>" not in markdown and "&lt;script&gt;" in markdown
+    assert "类型：其他" in markdown and "严重度：阻塞" in markdown and "来源：人工创建" in markdown
+    assert a_issue["id"] not in markdown
     pdf_report = generate(client, auth_headers, project_id, "pdf", first_session, drain_jobs=drain_jobs)
     pdf = client.get(f"/v1/reports/{pdf_report['id']}/file", headers=auth_headers)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
