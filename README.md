@@ -160,7 +160,11 @@ CI 工作流位于 `.github/workflows/prooftrace-ci.yml`，覆盖 PostgreSQL 集
 
 本地实现与验收已完成：三个静态页面、真实 PDF/矩阵/证据/实时审稿/任务/报告流程均已落地。后端在真实 PostgreSQL 18 上通过 124 项测试（SQLite 模式下 123 项通过、1 项 PostgreSQL 专属测试跳过），Alembic 已到 `e1a42d7c9b10`，并验证了空库升级、`0001 → head` 升级、降级、裸 `postgres://` 连接串和 PostgreSQL 启动自愈；前端 lint、typecheck、82 项单测（4 项跳过）和静态构建通过，Chromium、Firefox、390px mobile 三组共 21 项 Playwright/Axe 验收全部通过。
 
-**尚未完成公网部署。** Docker、Compose、Render Blueprint、CI、定时重置和比赛材料已准备；本机尝试构建后端镜像时 Docker Hub（`registry-1.docker.io`）连接超时，且当前环境没有 Render 账号/API 凭证或已推送的 GitHub 仓库，因此没有镜像构建、Compose 启动、CI 运行、Render 部署或 Qoder Sites 发布的运行证据。不得将本地通过描述为已上线；下一步必须先获得 Render 授权并部署后端，再用真实 API 地址构建和发布前端。
+**公网演示已上线：** <https://prooftrace-htij20m1hap.qoder.zone>
+
+后端运行在腾讯云 CloudBase 云托管（`prooftrace-api`，上海），公网 API 为 <https://prooftrace-api-356958-7-1318738503.sh.run.tcloudbase.com>。已验证三个页面和 PDF.js worker 返回 200、CORS 预检匹配正式站点 origin、`/health` 与 `/ready` 正常、林岚演示登录成功，并用真实 Chromium 打开公网站点完成登录与项目矩阵加载（25 个单元格）。
+
+当前限制：CloudBase 体验版已显示 PostgreSQL 实例，但后端暂以 SQLite + 启动自愈运行；GitHub Actions 的 Playwright 并行验收仍有一处待修；定时重置 secrets 尚未配置。后续应接入 CloudBase PostgreSQL、修复 CI 并补跑审稿室/交付台公网浏览器验收。
 
 ## 比赛材料
 

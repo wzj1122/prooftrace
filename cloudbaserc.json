@@ -1,0 +1,7 @@
+{
+  "envId": "prooftrace-db-d8g3voxfe9d52dc9c",
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "cloudrun": {
+    "name": "prooftrace-api"
+  }
+}
