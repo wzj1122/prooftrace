@@ -162,9 +162,9 @@ CI 工作流位于 `.github/workflows/prooftrace-ci.yml`，覆盖 PostgreSQL 集
 
 **公网演示已上线：** <https://prooftrace-htij20m1hap.qoder.zone>
 
-后端运行在腾讯云 CloudBase 云托管（`prooftrace-api`，上海），公网 API 为 <https://prooftrace-api-356958-7-1318738503.sh.run.tcloudbase.com>。已验证三个页面和 PDF.js worker 返回 200、CORS 预检匹配正式站点 origin、`/health` 与 `/ready` 正常、林岚演示登录成功，并用真实 Chromium 打开公网站点完成登录与项目矩阵加载（25 个单元格）。
+后端运行在腾讯云 CloudBase 云托管（`prooftrace-api`，上海），公网 API 为 <https://prooftrace-api-356958-7-1318738503.sh.run.tcloudbase.com>。已验证三个页面和 PDF.js worker 返回 200、CORS 预检匹配正式站点 origin、`/health` 与 `/ready` 正常、林岚演示登录成功，并用真实 Chromium 打开公网站点完成登录与项目矩阵加载（25 个单元格）。公网 Playwright 套件 7/7 通过（矩阵自动保存、上传解析、409 冲突恢复、双人实时评论、离线草稿恢复、390px 交付导出和 Axe），GitHub Actions 在 `6c9c400` 全绿，定时重置工作流已手动触发并成功。
 
-当前限制：CloudBase 体验版已显示 PostgreSQL 实例，但后端暂以 SQLite + 启动自愈运行；GitHub Actions 的 Playwright 并行验收仍有一处待修；定时重置 secrets 尚未配置。后续应接入 CloudBase PostgreSQL、修复 CI 并补跑审稿室/交付台公网浏览器验收。
+当前限制：CloudBase 体验版虽显示 PostgreSQL 实例，但控制台的“内网地址/外网 IPv4/新建角色”均不可用，容器无法建立 PostgreSQL 协议连接；后端暂以 SQLite + 启动自愈运行。后续应接入一个可直连的免费 PostgreSQL（如 Neon）并补跑数据持久化验收。
 
 ## 比赛材料
 

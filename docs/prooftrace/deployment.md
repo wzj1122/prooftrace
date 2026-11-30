@@ -205,4 +205,23 @@ curl -fsS -X POST https://<service>.onrender.com/v1/demo/reset \
 - 单实例 WebSocket Hub 不支持多副本；需要多实例时应引入共享 pub/sub。
 - 前端静态资源通过重新发布回滚；数据库迁移必须保持向后兼容。
 - 出现数据一致性问题时先暂停写入，保留日志与数据库快照，再回滚到兼容版本。
-- 本工作包未执行任何 push、Render 部署或 Qoder Sites 发布；公网 URL 与账号授权仍需后续配置。
+
+## 8. 当前公网交付（CloudBase）
+
+2026-11-30 实际公网演示使用以下替代拓扑，而非 Render：
+
+- Qoder Sites：<https://prooftrace-htij20m1hap.qoder.zone>（公开访问，静态 `frontend/out/`）
+- CloudBase 环境：`prooftrace-db-d8g3voxfe9d52dc9c`（上海，体验版至 2027-05-31）
+- 云托管：`prooftrace-api`，root `Dockerfile`，端口 8000，单实例 1/1
+- 公网 API：<https://prooftrace-api-356958-7-1318738503.sh.run.tcloudbase.com>
+- 部署命令：
+
+```bash
+# ENV_JSON 从 CloudBase 控制台导出，含密钥，务必保存在仓库外
+tcb cloudrun deploy -e prooftrace-db-d8g3voxfe9d52dc9c \
+  --service-name prooftrace-api --source . --port 8000 \
+  --min-num 1 --max-num 1 --open-access-types PUBLIC \
+  --env-params "$ENV_JSON" --force --wait
+```
+
+当前后端使用 `sqlite:////tmp/prooftrace.db` + 启动自愈，原因：CloudBase 体验版虽然显示 PostgreSQL 实例，但控制台的内网地址、外网 IPv4 和新建角色能力均不可用，云托管容器无法建立 PostgreSQL 协议连接。推迟到阿里云或 Neon 等可直连 PostgreSQL 的环境迁移。公网已验证：三页、PDF.js worker、CORS、`/health`、`/ready`、登录、公网 7/7 Playwright（含 Axe）。GitHub Actions 在 `6c9c400` 全绿；定时重置 secrets 已配置且手动触发成功。
