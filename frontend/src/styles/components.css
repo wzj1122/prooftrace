@@ -1,0 +1,45 @@
+.feature-panel{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-lg);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.feature-panel-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--border-default)}
+.feature-panel-header h2{font-size:var(--text-md)}
+.feature-padding{padding:var(--space-3)}
+.feature-section{min-width:0;min-height:0;display:flex;flex-direction:column;flex:1}
+.feature-toolbar{display:flex;align-items:flex-end;gap:var(--space-2);padding:var(--space-3);flex-wrap:wrap;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-lg);margin-bottom:var(--space-2)}
+.detail-list{display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:var(--text-sm)}
+.detail-list dt{color:var(--text-secondary)}
+.detail-list dd{margin:0;overflow-wrap:anywhere}
+.feature-empty{padding:var(--space-6) var(--space-3);text-align:center;color:var(--text-tertiary);font-size:var(--text-sm)}
+.feature-empty.compact{padding:var(--space-3)}
+.inline-error{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FEF3F2;color:var(--status-danger);font-size:var(--text-sm);border-radius:var(--radius-sm);margin:8px}
+.error-text{color:var(--status-danger);font-size:var(--text-xs)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.anchor-summary{font-size:var(--text-sm);background:var(--primary-50);padding:10px;border-radius:var(--radius-sm)}
+.selection-quote{margin:0;padding:12px;border-left:3px solid var(--primary-600);background:var(--bg-subtle);font-size:var(--text-sm)}
+.check-field{display:flex;align-items:center;gap:8px;font-size:var(--text-sm)}
+.relation-text{font-weight:600}
+.relation-supports{color:var(--ev-supports)}
+.relation-contradicts{color:var(--ev-contradicts)}
+.relation-qualifies{color:var(--ev-qualifies)}
+.relation-context{color:var(--ev-context)}
+.pdf-modal{width:min(1100px,calc(100vw - 32px));height:min(900px,calc(100vh - 32px));max-height:calc(100vh - 32px)}
+.pdf-modal .modal-body{padding:0;overflow:hidden}
+.pdf-viewer{display:flex;flex-direction:column;height:100%;min-height:0}
+.pdf-toolbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border-default);flex-wrap:wrap;background:var(--bg-surface)}
+.pdf-toolbar .input{width:72px}
+.pdf-search{max-width:300px}
+.page-jump{display:flex;align-items:center;gap:4px;font-size:var(--text-xs)}
+.selection-toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--primary-50);border-bottom:1px solid var(--border-default);flex-wrap:wrap}
+.pdf-scroll{overflow:auto;flex:1;min-height:0;background:var(--bg-subtle);padding:16px;text-align:center}
+.pdf-page{position:relative;display:inline-block;background:white;box-shadow:var(--shadow-md);text-align:left}
+.pdf-page canvas{display:block}
+.pdf-text-layer,.pdf-highlights{position:absolute;inset:0;overflow:hidden}
+.pdf-text-layer span{position:absolute;white-space:pre;transform-origin:left top;color:transparent;line-height:1.2}
+.pdf-text-layer span::selection{background:rgba(53,92,255,.3);color:transparent}
+.pdf-highlight{position:absolute;border:0;border-radius:2px;padding:0;mix-blend-mode:multiply;cursor:pointer;background:rgba(22,134,92,.22);border-bottom:2px solid var(--ev-supports)}
+.pdf-highlight.relation-contradicts{background:rgba(194,65,59,.2);border-bottom:2px dashed var(--ev-contradicts)}
+.pdf-highlight.relation-qualifies{background:rgba(183,121,31,.22);border-bottom:2px dotted var(--ev-qualifies)}
+.pdf-highlight.relation-context{background:rgba(82,96,109,.16)}
+.pdf-highlight.active{outline:2px solid var(--primary-600);outline-offset:1px}
+.pdf-evidence-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;border-bottom:1px solid var(--border-default);max-height:74px}
+.pdf-evidence-strip button{flex:none;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-xs);padding:6px 8px;border:1px solid var(--border-default);background:var(--bg-surface);border-radius:var(--radius-sm);cursor:pointer}
+.pdf-evidence-strip button.active{border-color:var(--primary-600);background:var(--primary-50)}
+.pdf-loading{display:flex;align-items:center;justify-content:center;gap:8px;padding:80px 20px;color:var(--text-secondary)}

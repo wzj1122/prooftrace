@@ -1,4 +1,5 @@
 @import "../styles/tokens.css";
+@import "../styles/components.css";
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -44,16 +45,18 @@ h1, h2, h3, h4, h5, h6 { font-weight: var(--font-weight-semibold); }
 .topbar .logo { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--font-weight-bold); font-size: var(--text-lg); color: var(--text-primary); white-space: nowrap; }
 .logo-mark { width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--primary-600); color: var(--text-inverse); display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-sm); }
 .project-context { display: flex; flex-direction: column; min-width: 0; max-width: 320px; }
-.project-context .pname { font-weight: var(--font-weight-semibold); font-size: var(--text-sm); }
+.project-context .pname { font-weight: var(--font-weight-semibold); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .project-context .pq { font-size: var(--text-xs); color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page-nav { display: flex; gap: var(--space-1); margin: 0 auto; }
+.page-nav { display: flex; gap: var(--space-1); margin-inline: auto; }
 .page-nav a { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h-md); padding: 0 var(--space-3); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-weight-medium); color: var(--text-secondary); }
 .page-nav a:hover { background: var(--bg-hover); text-decoration: none; }
 .page-nav a.active { background: var(--primary-100); color: var(--primary-700); font-weight: var(--font-weight-semibold); }
-.topbar-right { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+.topbar-right { display: flex; align-items: center; gap: var(--space-3); margin-left: 0; }
 .presence { display: flex; align-items: center; }
 .presence .avatar { margin-left: -6px; } .presence .avatar:first-child { margin-left: 0; }
-.app-main { min-height: calc(100vh - var(--topbar-h)); }
+.app-main { min-height: calc(100vh - var(--topbar-h)); padding-bottom: 64px; }
+.page-title { font-size: var(--text-3xl); line-height: var(--line-height-tight); font-weight: var(--font-weight-semibold); }
+@media (max-width: 767px) { .page-title { font-size: var(--text-2xl); } }
 .page-placeholder { min-height: calc(100vh - var(--topbar-h)); display: grid; place-items: center; padding: var(--space-6); }
 .placeholder-card { width: min(100%, 720px); background: var(--bg-surface); border: var(--border-width-default) solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-8); box-shadow: var(--shadow-sm); }
 .placeholder-card h1 { font-size: var(--text-3xl); margin-bottom: var(--space-3); }

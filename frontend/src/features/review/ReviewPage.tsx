@@ -25,6 +25,7 @@ import { PresenceBar } from "./PresenceBar";
 import { ReviewIssueList } from "./ReviewIssueList";
 import { reviewStyles } from "./review.css";
 import type { ReviewIssueFull, ReviewSessionFull } from "./types";
+import { useProjectEvidence } from "./useProjectEvidence";
 import { useReviewSocket } from "./useReviewSocket";
 
 export function ReviewPage() {
@@ -63,6 +64,18 @@ export function ReviewPage() {
   const reviewSession = useQuery({ queryKey: ["reviews", "session", sessionId], queryFn: () => apiRequest<ReviewSessionFull>(`/review-sessions/${sessionId}`), enabled: authenticated && !!sessionId });
   const issues = useQuery({ queryKey: ["reviews", "issues", sessionId], queryFn: () => apiRequest<{ items: ReviewIssueFull[] }>(`/review-sessions/${sessionId}/issues?limit=100`), enabled: authenticated && !!sessionId, refetchInterval: 5000 });
   const claims = useQuery({ queryKey: ["review", "claims", projectId], queryFn: () => apiRequest<{ items: Claim[] }>(`/projects/${projectId}/claims?limit=100`), enabled: authenticated && !!projectId });
+  const projectMembers = useQuery({ queryKey: ["projects", "members", projectId], queryFn: () => apiRequest<{ items: { user_id: string; name: string; role: string }[]; next_cursor?: string | null }>(`/projects/${projectId}/members?limit=100`), enabled: authenticated && !!projectId });
+  const members = useMemo(() => {
+    const listed = projectMembers.data?.items ?? [];
+    if (session && session.user && !listed.some((member) => member.user_id === session.user.id)) return [...listed, { user_id: session.user.id, name: session.user.name, role: String(session.user.role ?? "viewer") }];
+    return listed;
+  }, [projectMembers.data, session]);
+  const assigneeLabel = useCallback((id?: string | null) => {
+    if (!id) return "未分配";
+    const member = members.find((item) => item.user_id === id);
+    return member?.name?.trim() || "未知成员";
+  }, [members]);
+  const evidenceSummary = useProjectEvidence(claims.data?.items ?? [], papers.data?.items ?? []);
   const issue = useQuery({ queryKey: ["reviews", "issue", selectedId], queryFn: () => apiRequest<ReviewIssueFull>(`/issues/${selectedId}`), enabled: authenticated && !!selectedId });
   const realtime = useReviewSocket(sessionId, authenticated && !!sessionId, selectedId);
   const issueList = useMemo(() => issues.data?.items ?? [], [issues.data]);
@@ -113,14 +126,14 @@ export function ReviewPage() {
     finally { setFinishBusy(false); }
   };
   if (status === "loading") return <main className="page-placeholder">正在恢复登录状态…</main>;
-  const typingNames = realtime.typing.filter((user) => user.issue_id === selectedId).map((user) => user.name ?? user.user_id);
-  return <AppShell active="review" projectId={projectId} sessionId={sessionId || undefined}><style>{reviewStyles}</style><div className="review-page"><header className="review-heading"><div className="grow"><h1>协作审稿室</h1><p>{project.data?.name ?? "项目"} · {reviewSession.data?.title ?? "连接真实审稿场次"}</p></div>{reviewSession.data ? <Badge tone={reviewSession.data.status === "completed" ? "success" : "warning"}>{reviewSession.data.status}</Badge> : null}{canEdit && sessionId ? <Button variant="primary" size="sm" onClick={() => setFinishOpen(true)} disabled={reviewSession.data?.status === "completed"}><CheckCircle2 size={15} />完成审稿</Button> : null}</header>
+  const typingNames = realtime.typing.filter((user) => user.issue_id === selectedId).map((user) => user.name ?? "成员");
+  return <AppShell active="review" projectId={projectId} sessionId={sessionId || undefined}><style>{reviewStyles}</style><div className="review-page"><header className="review-heading"><div className="grow"><h1 className="page-title">协作审稿室</h1><p>{project.data?.name ?? "项目"} · {reviewSession.data?.title ?? "连接真实审稿场次"}</p></div>{reviewSession.data ? <Badge tone={reviewSession.data.status === "completed" ? "success" : "warning"}>{reviewSession.data.status}</Badge> : null}{canEdit && sessionId ? <Button variant="primary" size="sm" onClick={() => setFinishOpen(true)} disabled={reviewSession.data?.status === "completed"}><CheckCircle2 size={15} />完成审稿</Button> : null}</header>
     {!authenticated ? <div className="placeholder-card"><h2>登录后进入审稿室</h2><p>协作状态、问题、评论与原文均需要真实登录和项目权限。</p></div> : <>
       <div className="review-session-bar">{(sessionList?.length ?? 0) > 1 ? <label className="field grow"><span>审稿场次</span><Select aria-label="选择审稿场次" value={sessionId} onChange={(event) => updateUrl({ session: event.target.value, issue: null })}>{sessionList?.map((item) => <option key={item.id} value={item.id}>{item.title}（{item.status}）</option>)}{sessionId && !sessionList?.some((item) => item.id === sessionId) ? <option value={sessionId}>{reviewSession.data?.title ?? "当前链接的场次"}</option> : null}</Select></label> : null}{canEdit ? <Button variant="secondary" onClick={() => setCreateOpen(true)}><Plus size={15} />创建场次</Button> : null}</div>
       {!sessionId ? reviewSessions.isLoading ? <p className="feature-empty" role="status">正在发现项目审稿场次…</p> : reviewSessions.error ? <ErrorState title="审稿场次列表加载失败" description={reviewSessions.error instanceof Error ? reviewSessions.error.message : "无法加载项目场次，请重试。"} onRetry={() => void reviewSessions.refetch()} /> : <div className="placeholder-card"><h2>创建审稿场次</h2><p>此项目还没有审稿场次。选择论文并创建场次后即可开始协作审稿。</p></div> : reviewSession.isLoading ? <p className="feature-empty" role="status">正在加载审稿场次…</p> : reviewSession.error || issues.error ? <ErrorState title="审稿加载失败" description={reviewSession.error instanceof Error ? reviewSession.error.message : issues.error instanceof Error ? issues.error.message : "请重试"} onRetry={() => { void reviewSession.refetch(); void issues.refetch(); }} /> : <>
         <div className="review-live-status"><ConnectionBanner status={realtime.status} error={realtime.connectionError} onRetry={realtime.retry} /></div><PresenceBar users={realtime.presence} typing={realtime.typing} />
         <div className="mobile-panel-switch" aria-label="移动端审稿面板"><button aria-pressed={mobilePanel === "issues"} onClick={() => setMobilePanel("issues")}><ListFilter size={15} />问题</button><button aria-pressed={mobilePanel === "pdf"} onClick={() => setMobilePanel("pdf")}><FileText size={15} />原文</button><button aria-pressed={mobilePanel === "detail"} onClick={() => setMobilePanel("detail")}>详情</button></div>
-        <div className="review-grid"><div data-mobile-panel="issues" data-active={mobilePanel === "issues"}><ReviewIssueList issues={issueList} selectedId={selectedId} currentUserId={session?.user.id} onSelect={selectIssue} /></div><div data-mobile-panel="pdf" data-active={mobilePanel === "pdf"}><PdfEvidenceViewer key={selectedId} issue={selected} papers={papers.data?.items ?? []} claims={claims.data?.items ?? []} projectId={projectId} pageRequest={requestedPage} onComment={openAnchor} onIssueCreated={() => void queryClient.invalidateQueries({ queryKey: ["reviews"] })} /></div><div data-mobile-panel="detail" data-active={mobilePanel === "detail"}><IssueDetail issue={selected} papers={papers.data?.items ?? []} canEdit={canEdit} typing={typingNames.length ? `${typingNames.join("、")} 正在输入…` : undefined} onTyping={() => selectedId ? realtime.sendTyping(selectedId) : undefined} anchorRequest={anchorRequest} onCommentAnchor={(anchor) => { setMobilePanel("pdf"); updateUrl({ paper: anchor.paper_id, page: String(anchor.page_number) }); }} onTransition={requestTransition} onAssign={(id) => void assign(id)} onAnchor={openAnchor} /></div></div>
+        <div className="review-grid"><div data-mobile-panel="issues" data-active={mobilePanel === "issues"}><ReviewIssueList issues={issueList} selectedId={selectedId} currentUserId={session?.user.id} onSelect={selectIssue} /></div><div data-mobile-panel="pdf" data-active={mobilePanel === "pdf"}><PdfEvidenceViewer key={selectedId} issue={selected} papers={papers.data?.items ?? []} claims={claims.data?.items ?? []} projectId={projectId} pageRequest={requestedPage} onComment={openAnchor} onIssueCreated={() => void queryClient.invalidateQueries({ queryKey: ["reviews"] })} /></div><div data-mobile-panel="detail" data-active={mobilePanel === "detail"}><IssueDetail issue={selected} papers={papers.data?.items ?? []} canEdit={canEdit} typing={typingNames.length ? `${typingNames.join("、")} 正在输入…` : undefined} onTyping={() => selectedId ? realtime.sendTyping(selectedId) : undefined} anchorRequest={anchorRequest} onCommentAnchor={(anchor) => { setMobilePanel("pdf"); updateUrl({ paper: anchor.paper_id, page: String(anchor.page_number) }); }} onTransition={requestTransition} onAssign={(id) => void assign(id)} onAnchor={openAnchor} assigneeLabel={assigneeLabel} evidenceById={evidenceSummary.evidenceById} authorLabel={assigneeLabel} /></div></div>
       </>}
     </>}
   </div>

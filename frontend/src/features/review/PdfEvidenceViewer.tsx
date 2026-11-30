@@ -26,8 +26,8 @@ export function PdfEvidenceViewer({ issue, papers, claims, projectId, pageReques
     const lists = await Promise.all(claims.map((claim) => apiRequest<{ items: Evidence[] }>(`/claims/${claim.id}/evidence`)));
     return lists.flatMap((list) => list.items).filter((item) => issue?.evidence_ids?.includes(item.id ?? ""));
   }, enabled: !!issue?.evidence_ids?.length });
-  const paper = papers.find((item) => item.id === issue?.anchor?.paper_id);
-  if (!issue?.anchor || !paper) return <section className="review-pdf feature-panel" aria-label="PDF 原文"><p className="feature-empty">此问题没有有效原文锚点。请在详情中补充证据后再定位 PDF。</p></section>;
+  if (!issue?.anchor) return <section className="review-pdf feature-panel" aria-label="PDF 原文"><p className="feature-empty">此问题没有有效原文锚点。请在详情中补充证据后再定位 PDF。</p></section>;
+  const paper = papers.find((item) => item.id === issue.anchor?.paper_id);
   const anchorEvidence: Evidence = { id: `issue-${issue.id}`, paper_id: issue.anchor.paper_id, page_number: issue.anchor.page_number, quote: issue.anchor.quote ?? issue.title, bbox: issue.anchor.bbox, relation: "context", verified: true };
   const stale = staleEvidence(issueEvidence.data ?? []);
   const currentEvidence = displayEvidence(issueEvidence.data ?? []);

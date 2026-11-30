@@ -1,26 +1,39 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type WheelEvent } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, Download, LoaderCircle, Minus, Plus, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText, Minus, Plus, RotateCcw } from "lucide-react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import type { components } from "@/lib/api.generated";
 import type { Evidence, Paper, SourceAnchor } from "@/lib/types";
 import { downloadBlob } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { HighlightLayer } from "./HighlightLayer";
 import { TextSelectionToolbar, type PdfSelection } from "./TextSelectionToolbar";
 
 interface Props {
-  paper: Paper; evidence?: Evidence[]; initialPage?: number; pageRequest?: number; activeEvidenceId?: string; showHighlights?: boolean;
+  paper?: Paper; evidence?: Evidence[]; initialPage?: number; pageRequest?: number; activeEvidenceId?: string; showHighlights?: boolean;
   onPageChange?: (page: number) => void; onEvidenceSelect?: (evidence: Evidence) => void;
   onCreateIssue?: (selection: PdfSelection) => void; onAddEvidence?: (selection: PdfSelection) => void; onComment?: (selection: PdfSelection) => void;
 }
 interface PageText { text: string; left: number; top: number; width: number; height: number; font: number }
 export type PaperSearchResponse = components["schemas"]["PaperSearchOut"];
 
-export function PdfCanvas({ paper, evidence = [], initialPage = 1, pageRequest, activeEvidenceId, showHighlights = true, onPageChange, onEvidenceSelect, onCreateIssue, onAddEvidence, onComment }: Props) {
+export function PdfCanvas(props: Props) {
+  const { paper } = props;
+  if (!paper) return <section className="pdf-viewer" aria-label="PDF 原文">
+    <div className="pdf-scroll">
+      <EmptyState icon={<FileText size={28} aria-hidden="true" />} title="选择左侧证据后在此查看原文" description="在问题列表选择问题或点击证据锚点即可定位原文。" />
+    </div>
+  </section>;
+  return <PdfCanvasBody {...props} paper={paper} />;
+}
+
+function PdfCanvasBody({ paper, evidence = [], initialPage = 1, pageRequest, activeEvidenceId, showHighlights = true, onPageChange, onEvidenceSelect, onCreateIssue, onAddEvidence, onComment }: Props & { paper: Paper }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -146,9 +159,9 @@ export function PdfCanvas({ paper, evidence = [], initialPage = 1, pageRequest, 
     </div>
     <TextSelectionToolbar selection={selection} onCreateIssue={(value) => onCreateIssue?.(value)} onAddEvidence={(value) => onAddEvidence?.(value)} onComment={(value) => onComment?.(value)} />
     {pageEvidence.length ? <div className="pdf-evidence-strip" aria-label="本页证据摘录">{pageEvidence.map((item) => <button type="button" key={item.id} className={activeEvidenceId === item.id ? "active" : ""} onClick={() => callbacks.current.onEvidenceSelect?.(item)}><BadgeRelation relation={item.relation} />第 {item.page_number} 页 · {item.quote}</button>)}</div> : null}
-    {error ? <div className="inline-error" role="alert"><AlertCircle size={16} /><span>{error}</span><Button size="sm" onClick={() => setRetry((value) => value + 1)}>重试</Button></div> : null}
+    {error ? <ErrorState inline title={pdfDocument ? "原文渲染失败" : "PDF 加载失败"} description={error} onRetry={() => setRetry((value) => value + 1)} /> : null}
     <div className="pdf-scroll" onWheel={stopScroll}>
-      {loading && !pdfDocument ? <div className="pdf-loading" role="status"><LoaderCircle className="spinner" />正在鉴权加载并渲染 PDF…</div> : null}
+      {loading && !pdfDocument ? <div className="pdf-loading" role="status" style={{ flexDirection: "column" }}><Skeleton className="sk-card" style={{ width: "min(420px, 80%)", marginInline: "auto" }} /><span className="text-xs t-secondary">正在鉴权加载并渲染 PDF…</span></div> : null}
       <div ref={pageRef} className="pdf-page" style={{ width: size.width * size.scale, height: size.height * size.scale }} onMouseUp={captureSelection} onKeyUp={captureSelection}>
         <canvas ref={canvasRef} role="img" aria-label={`第 ${displayedPage} 页，共 ${pageCount} 页`} />
         <div ref={textRef} className="pdf-text-layer" aria-label={`第 ${displayedPage} 页可选文字`}>{text.map((item, index) => <span key={index} style={{ left: item.left, top: item.top, fontSize: item.font, width: item.width, height: item.height } as CSSProperties}>{item.text}</span>)}</div>
