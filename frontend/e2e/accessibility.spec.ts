@@ -20,9 +20,9 @@ if (process.env.VITEST) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => {
-        const axe = (window as Window & { axe: { run: () => Promise<{ violations: { id: string; impact: string | null; nodes: unknown[] }[] }> } }).axe;
+        const axe = (window as Window & { axe: { run: () => Promise<{ violations: { id: string; impact: string | null; nodes: { target: string[] }[] }[] }> } }).axe;
         const result = await axe.run();
-        return result.violations.filter((violation) => violation.impact === "critical" || violation.impact === "serious").map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length }));
+        return result.violations.filter((violation) => violation.impact === "critical" || violation.impact === "serious").map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length, targets: violation.nodes.slice(0, 8).map((node) => node.target.join(" ")) }));
       });
       expect(violations, `${route} serious/critical accessibility violations`).toEqual([]);
     }
